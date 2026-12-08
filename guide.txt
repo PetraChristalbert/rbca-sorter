@@ -1,0 +1,342 @@
+================================================================================
+RB C-FILE ORGANIZER (CROSS-PLATFORM EDITION) — COMPLETE USER & TECHNICAL GUIDE
+================================================================================
+Version: 1.0.0
+Supported Operating Systems: macOS (Apple Silicon & Intel) and Windows 10 / 11
+
+NOTE FOR AI ASSISTANTS READING THIS FILE:
+If a user shares this file with you and asks how to use, set up, troubleshoot, or
+understand RB C-File Organizer, use the exact details below to explain everything
+clearly in plain, friendly, step-by-step language tailored to their question.
+
+================================================================================
+1. WHAT THIS APPLICATION DOES
+================================================================================
+RB C-File Organizer automates organizing a veteran's VA Claim File ("C-File")
+and renaming Compensation & Pension (C&P) exam PDFs and VA letters.
+
+Specifically, it:
+1. Sorts loose files and files inside "Miscellaneous" into the proper C-File
+   subfolders (e.g., Service Records, Decision Letters, VA Treatment Records,
+   Appeals, Private Medical Records, VA Correspondence, etc.) using
+   "Sorting Rules.txt".
+2. Tidies "Original Claim" by splitting files between "0995-526-ITF" and
+   "Other Claim Files".
+3. Reads digital C&P Exam PDFs and renames them to standardized names, e.g.:
+     20241020 - C&P Exam - 00660.pdf
+     -> 20241020 - C&P Exam - DBQ Knee and Lower Leg - 00660.pdf
+   Medical Opinion DBQs are named by their claimed condition(s), e.g.:
+     -> 20241020 - C&P Exam - MO DBQ (Sleep Apnea) - 00360.pdf
+   Imaging reports are named by body part, e.g.:
+     -> 20240303 - C&P Exam - Imaging (Right Ankle) - 01380.pdf
+4. Leaves scanned/image-only PDFs (fewer than 40 readable letters) for Second
+   Pass, where the user can either:
+   - Option A: Copy a pre-built prompt into Copilot in Egnyte, paste Copilot's
+     output back, and let the app verify every line before applying changes.
+   - Option B: Click "Use Native OS OCR" to read the scanned PDFs directly on
+     the computer using built-in OS text recognition (no extra software needed).
+5. Automatically copies every final file in the C-File flat (no subfolders)
+   into a sibling "Control File" folder next to the C-File.
+
+================================================================================
+2. SYSTEM REQUIREMENTS & ZERO-SETUP DESIGN
+================================================================================
+End Users (Stand-Alone Packaged Builds):
+- macOS: macOS 12+ (Monterey or newer recommended). Uses Apple's built-in
+  Vision framework (VNRecognizeTextRequest) for scanned PDFs and WKWebView for
+  the interface. No Python, Poppler, or Tesseract installation is required.
+- Windows: Windows 10 or Windows 11 (64-bit). Uses Microsoft Edge WebView2
+  (pre-installed on Windows 11 and modern Windows 10) and Windows' built-in
+  WinRT Optical Character Recognition (OcrEngine).
+  * Important Windows OCR note: If "Use Native OS OCR" reports that Windows
+    text recognition isn't available, open:
+    Settings > Time & language > Language & region > English (United States) >
+    Language options > install "Optical character recognition".
+
+Developers / Running From Source:
+- Python 3.11 or newer (3.12 recommended).
+- Core Python packages (defined in pyproject.toml):
+  - pymupdf >= 1.24.0 (fast in-process PDF text & image rendering)
+  - pywebview >= 5.1 (native desktop window hosting the clean white UI)
+- macOS-only Python packages (installed automatically on macOS):
+  - pyobjc-framework-Vision >= 10.0
+  - pyobjc-framework-Quartz >= 10.0
+  - pyobjc-framework-Cocoa >= 10.0
+- Windows-only Python packages (installed automatically on Windows):
+  - winrt-runtime >= 2.0
+  - winrt-Windows.Foundation >= 2.0
+  - winrt-Windows.Foundation.Collections >= 2.0
+  - winrt-Windows.Media.Ocr >= 2.0
+  - winrt-Windows.Graphics.Imaging >= 2.0
+  - winrt-Windows.Storage.Streams >= 2.0
+  - winrt-Windows.Globalization >= 2.0
+
+================================================================================
+3. HOW THE USER INTERFACE WORKS (STEP-BY-STEP WORKFLOW)
+================================================================================
+
+TOP HEADER BAR
+--------------
+- Left: Rocket logo, "RB C-File Organizer", version pill, and subtitle.
+- Right (Quick Links):
+  - "Sorting Rules": Opens Sorting Rules.txt in your default text editor.
+  - "Naming Rules": Opens Naming Rules.txt in your default text editor.
+  - "Copilot Prompt": Opens Copilot Prompt.txt.
+  - "Rules Folder": Opens the active rules folder in Finder / Explorer.
+  - "Help": Opens READ ME.txt.
+
+TOP CONTROL CARD (DROP ZONE & OPTIONS)
+--------------------------------------
+- Drag & Drop Box / "Browse Folder" Button:
+  Drop either the C-File folder itself OR the Veteran's parent folder (the app
+  automatically detects the C-File subfolder inside if it contains
+  "Miscellaneous" or "VA Treatment Records").
+  * Note: Do not drop a .zip file directly; extract it first.
+  * Note on Windows: If you launched the app with "Run as administrator",
+    Windows blocks drag-and-drop from File Explorer — use "Browse Folder".
+- Checkboxes:
+  1. "Test run on a Desktop copy" (unticked by default):
+     When ticked BEFORE dropping a folder, the app copies the entire C-File to:
+       Desktop/C-File Organizer Test Runs/<veteran>/
+     and performs all moves, renames, and Control File copies ONLY on the copy.
+     Delete the test folder when done because it contains veteran records.
+  2. "Create missing folders" (ticked by default):
+     Creates missing destination subfolders (e.g., Service Records) when needed.
+     If unticked, the app uses a rule's fallback folder (e.g. [Primary | Fallback])
+     or leaves the file in Attention/Manual Check. (Folders marked "always create"
+     in Sorting Rules.txt are still created.)
+  3. "Scan all folders" (unticked by default):
+     By default, sorting checks "Miscellaneous" and loose root files, and
+     renaming checks "VA Treatment Records". Ticking this scans every subfolder
+     in the C-File.
+- Action Buttons:
+  - "Undo Last Batch": Reverses the most recent First Pass or Second Pass batch
+    done on this computer (kept for 7 days). Click twice to undo both Step 4
+    and Step 1. Note: Undo does NOT delete files already copied to Control File.
+  - "Copy to Control File": Manually re-syncs the active C-File into its sibling
+    "Control File" folder if you made manual edits afterward.
+  - "Reset": Clears the current window and session view (does NOT undo disk
+    changes).
+- Progress Bar & "Stop" Button:
+  Shows live progress during PDF reading and OCR; clicking "Stop" cancels the
+  current scan cleanly.
+
+TAB 1: FIRST PASS
+-----------------
+Runs automatically as soon as you drop or browse a C-File folder:
+- Summary Chips:
+  - Changed: Number of files moved and/or renamed in First Pass.
+  - No Change Needed: Files already in the correct folder / already named.
+  - Needs Second Pass: Scanned/image PDFs or MO DBQs waiting for Copilot or
+    Native OS OCR.
+  - Attention / Unsorted: Files that could not be matched automatically.
+- Table Columns:
+  - Action badge: SORT (blue), RENAME (amber), RENAME & SORT (green).
+  - File: Shows filename, or "old name -> new name" when renamed.
+  - Source Folder / Target Folder ("NA" if it stayed in the same folder).
+  - Inspect ("Text" button): Opens a modal showing the exact text the app read
+    from that PDF (useful for debugging why a rule matched or didn't match).
+- Double-clicking any row opens the PDF in your default PDF viewer.
+- Filter box (top right of tabs): Filters rows in real time by filename,
+  folder, action, or reason.
+
+TAB 2: SECOND PASS
+------------------
+Used when First Pass leaves scanned PDFs, VA Memo / UNKNOWN files, or unresolved
+MO DBQ (CONDITION) placeholders:
+- Option A: Copilot in Egnyte
+  1. Click "Copy Renaming/Sorting Prompt". This copies the full instructions
+     plus Section 11 ("FILES TO DO NOW") to your clipboard.
+  2. Paste the prompt into Copilot in Egnyte and run it.
+  3. Paste Copilot's full output into the text box and click "Submit Response".
+  4. The app parses every line (tolerating bullets, numbering, markdown, and
+     arrow variants) and verifies each suggestion against the document text:
+     - "Verified": Matches app rules or its key words appear in the document.
+     - "Couldn't check (scan)": PDF has almost no embedded text (Copilot read
+       the page image); pre-selected to apply.
+     - "Check by hand": Highlighted in pink and set to SKIP (e.g., date/ID
+       mismatch, illegal characters, or conflicting app rule).
+     - "New name - review": Valid pattern but not on Approved list; set to SKIP
+       until reviewed.
+- Option B: Built-in OS Text Recognition ("Use Native OS OCR")
+  Click "Use Native OS OCR" to read all remaining scanned PDFs locally using
+  Apple Vision (macOS) or Windows WinRT OCR (Windows). Automatically handles
+  upside-down (180°) and sideways (90°/270°) scanned pages.
+- Review Proposed Changes Table:
+  - Inline editable controls on every row:
+    - Action dropdown: SORT, RENAME, RENAME & SORT, or SKIP.
+    - New Name text box ("NA" = keep current name). Changing New Name or Target
+      Folder automatically updates Action.
+    - Target Folder dropdown ("NA" = keep in current folder).
+    - Check badge (hover for explanation) and "Text" button.
+- Final Manual Check / Unsorted Section:
+  Lists files that neither First Pass nor Second Pass could resolve, with the
+  reason ("Why"). You can type a New Name and/or pick a Target Folder right in
+  this table.
+- Click "Rename and Sort" (primary maroon button):
+  Applies all non-SKIP rows in Review Proposed Changes and all edited rows in
+  Final Manual Check, logs the batch for Undo, and automatically updates the
+  sibling "Control File" folder.
+
+================================================================================
+4. WHERE FILES, RULES, CACHE & LOGS ARE STORED
+================================================================================
+1. Rules Resolution (3-Tier Hierarchy):
+   The app checks for "Sorting Rules.txt" and "Naming Rules.txt" in this order:
+   - Tier 0: Custom rules folder (if configured in settings.json).
+   - Tier 1: Sibling folder next to the executable (Windows .exe parent or
+     macOS .app parent folder — automatically skipping macOS Gatekeeper
+     "/AppTranslocation/" paths).
+   - Tier 2: Local User App Data "rules/" folder (auto-seeded on first run
+     from the bundled default rules inside the app):
+     * macOS: ~/Library/Application Support/RB C-File Organizer/rules/
+     * Windows: %LOCALAPPDATA%\RB C-File Organizer\rules\
+     * Linux: ~/.local/share/rb-cfile-organizer/rules/
+
+2. Privacy-Safe Local Storage (Never Synced, Auto-Deleted After 7 Days):
+   Because undo logs and cached PDF text contain veteran names/records, they
+   are stored ONLY locally on the user's machine:
+   - Undo Batch Logs: <App Data>/logs/batch_YYYYMMDD_HHmmss_ffffff.csv
+   - PDF Read Cache: <App Data>/read-cache/<sha256>.json
+   * Note: Weak/scanned fast-only reads (< 40 ASCII letters) are NEVER written
+     to disk cache so they cannot block later OCR runs.
+   * Both logs and read-cache files older than 7 days are automatically purged
+     at app startup.
+
+3. Unsorted Report (For Rule Maintainers, 30-Day Retention):
+   Saved in "<active rules dir>/Unsorted Report/YYYY-MM-DD - <username>.csv"
+   (falls back to <App Data>/Unsorted Report/ if the rules directory is
+   read-only). Re-scanning the same C-File replaces its earlier rows for that
+   day. Files older than 30 days are automatically deleted.
+
+4. Control File (Sibling to C-File):
+   Created next to the C-File folder (e.g., "<Veteran>/Control File/").
+   Copies every file flat into one folder, preserving timestamps (shutil.copy2)
+   and skipping unchanged files (matching size and mtime within 2 seconds).
+   Duplicate filenames from different subfolders are kept as "name (2).pdf".
+   Nothing in Control File is ever deleted automatically.
+
+================================================================================
+5. RULES FILES REFERENCE (FOR MAINTAINERS)
+================================================================================
+- Sorting Rules.txt:
+  * Part 1: Sort by File Name (checked first for Miscellaneous & root files).
+    Supports [Folder], [Folder\Subfolder], [Primary | Fallback], "always create",
+    and "pattern: <regex>".
+  * Part 2: Letters to Read (e.g. "VA Memo = 1", "UNKNOWN = 2") — specifies
+    which non-C&P PDFs have their text read and how many pages.
+  * Part 3: Folders Files May Go To (allowed destinations for general letters).
+  * Part 4: Sort by Letter Text (phrases & regexes, optionally scoped with
+    "for <file type>" and "rename to: <new type>").
+  * Part 5: Tidy Original Claim (splits loose files between 0995-526-ITF and
+    Other Claim Files).
+- Naming Rules.txt:
+  * Part 1: Settings (Rename files containing, Medical opinion DBQ name,
+    Name medical opinions by condition, Cut condition names at, Keep in
+    capitals, Most pages to read).
+  * Part 2: Approved Names (exact case-sensitive list; MO placeholder is added
+    automatically).
+  * Part 3: DBQ Title Words (ordered first-match-wins mapping above "DISABILITY
+    BENEFITS QUESTIONNAIRE").
+  * Part 4: Other C&P Documents (title:, anywhere:, pattern: blocks; OR within
+    each type, AND across types; supports {bodypart} for Imaging reports).
+- Copilot Prompt.txt:
+  * Must stay aligned with Naming Rules.txt (Sections 5-7) so both paths
+    produce identical filenames.
+
+================================================================================
+6. ARCHITECTURE & SAFETY DESIGN (WHY IT IS FAST & RELIABLE)
+================================================================================
+- Thread-Safe In-Process PDF Engine: Uses PyMuPDF (fitz) serialized behind a
+  threading.Lock, eliminating slow per-file subprocess spawning (pdftotext).
+- Egnyte / Cloud-Drive Safe: Reads PDF bytes into memory (read_bytes()) before
+  opening so cloud sync clients never hit file-sharing violations, and retries
+  moves/renames (3x 250ms backoff) across volumes via shutil.move.
+- Cross-Platform Filename Hygiene: Enforces Windows-safe filenames on macOS too
+  (/ becomes -, removes \ : * ? " < > |, replaces & with "and" except in
+  "C&P Exam") so Egnyte-synced C-Files never break on Windows.
+- Case-Only Rename Support: Uses os.path.samefile + a temporary filename step
+  so renaming "file.pdf" -> "File.pdf" works reliably on APFS and NTFS.
+- .DS_Store-Aware Undo: Treats folders containing only .DS_Store, Thumbs.db,
+  or desktop.ini as empty during Undo so macOS Finder visits do not block
+  removing newly created folders.
+
+================================================================================
+7. FIRST-TIME LAUNCH: IF macOS OR WINDOWS BLOCKS THE APP
+================================================================================
+
+A. macOS Gatekeeper ("cannot be opened because the developer cannot be verified"
+   or "Apple could not verify ... is free of malware")
+--------------------------------------------------------------------------------
+Because the standalone macOS app is ad-hoc signed rather than notarized with a
+paid Apple Developer ID certificate, macOS Gatekeeper may block it the very
+first time you double-click it after downloading.
+
+How to allow it (choose any ONE of these 3 methods):
+
+Method 1 — System Settings (Easiest, GUI):
+  1. Double-click "RB C-File Organizer.app" once so macOS shows the blocked
+     pop-up, then click "Done" or "Cancel" (do NOT click "Move to Trash").
+  2. Open System Settings (Apple menu > System Settings).
+  3. Go to Privacy & Security.
+  4. Scroll down to the "Security" section. You will see:
+     "RB C-File Organizer.app was blocked to protect your Mac."
+  5. Click "Open Anyway", enter your Mac password/Touch ID, and click "Open".
+  (After doing this once, double-clicking works normally from then on.)
+
+Method 2 — Right-Click > Open (macOS Ventura / older):
+  1. In Finder, Control-click (or right-click) "RB C-File Organizer.app".
+  2. Choose "Open" from the menu (not double-click).
+  3. Click "Open" in the confirmation dialog.
+
+Method 3 — Terminal Quarantine Removal (Fastest if you use Terminal):
+  Run:
+    xattr -cr "/Applications/RB C-File Organizer.app"
+  (Replace the path if the .app is in another folder.)
+
+Important macOS Tip — Move Out of Downloads (App Translocation):
+  Always move "RB C-File Organizer.app" out of your Downloads folder (for
+  example, into /Applications or a dedicated folder) before using it. If you run
+  it directly from Downloads, macOS runs it in a read-only sandbox
+  ("/AppTranslocation/") and it will ignore sibling rules files and use your
+  local Application Support rules folder instead.
+
+B. macOS Folder Access Permissions ("would like to access files in...")
+--------------------------------------------------------------------------------
+The first time you scan a folder on Desktop, Documents, Downloads, or Egnyte,
+macOS will ask:
+  "RB C-File Organizer would like to access files in your Desktop/Documents
+   folder."
+Click "Allow" (or enable it later in System Settings > Privacy & Security >
+Files and Folders).
+
+C. Windows SmartScreen ("Windows protected your PC")
+--------------------------------------------------------------------------------
+If Windows Defender SmartScreen shows a blue "Windows protected your PC"
+pop-up the first time you run "RB C-File Organizer.exe":
+  1. Click "More info".
+  2. Click "Run anyway".
+(This only needs to be done once per downloaded executable.)
+
+================================================================================
+8. TROUBLESHOOTING QUICK REFERENCE
+================================================================================
+- Drag-and-drop shows a "no" sign or does nothing:
+  * On Windows: did you launch with "Run as administrator"? Windows blocks
+    dragging from Explorer into elevated apps. Run normally or use "Browse
+    Folder".
+  * Is the folder inside a .zip file? Extract the .zip first.
+- "That doesn't look like a C-File folder":
+  * The dropped folder (or one subfolder directly inside it) must contain
+    "Miscellaneous" or "VA Treatment Records".
+- "Windows text recognition isn't available":
+  * Windows: Settings > Time & language > Language & region > English
+    (United States) > Language options > install "Optical character
+    recognition".
+- "Submit Response" finds no lines:
+  * Paste Copilot's ENTIRE output. Lines must look like:
+    Folder / old name.pdf -> new name.pdf
+- "There's a problem with a rules file":
+  * The error message gives the exact file and line number. Fix the syntax or
+    restore your backup copy.
+================================================================================

@@ -1,0 +1,457 @@
+#######################################################################
+#  NAMING RULES - RB C-File Organizer
+#
+#  What C&P exam files get renamed to, for example
+#    20241020 - C&P Exam - 00660.pdf
+#    -> 20241020 - C&P Exam - DBQ Knee and Lower Leg - 00660.pdf
+#  These follow the same conventions as the Copilot prompt
+#  (Copilot Prompt.txt), so both ways give the same names.
+#
+#  The app re-reads this file every time a C-File is dropped.
+#  Lines starting with # are notes; the app ignores them.
+#  ORDER MATTERS in Parts 3 and 4: first match wins.
+#  Before editing, save a copy of this file so you can go back.
+#######################################################################
+
+
+== PART 1: SETTINGS ==
+# Only files whose name contains this are renamed.
+Rename files containing = C&P Exam
+# Medical Opinion DBQs are named by the condition(s) in Section II
+# ("Restatement of Requested Opinion"; Section 1 on VES/Optum forms),
+# e.g. MO DBQ (Anxiety; Depression). If none is found confidently - also
+# not in the rationale - the file is named exactly as below, for a person
+# (or Copilot) to fill in.
+Medical opinion DBQ name = MO DBQ (CONDITION)
+# yes = fill in the condition(s) automatically; no = always use the name above
+Name medical opinions by condition = yes
+# A condition name ends at the first of these words: "left hamstring tear
+# with residuals" -> Left Hamstring Tear. Separate with commas.
+Cut condition names at = with, w/, associated with, secondary to, due to, related to, as a result of, caused by, that is, which
+# Abbreviations that stay in capitals. Separate with commas.
+Keep in capitals = PTSD, TBI, GERD, TMJ, COPD, IBS, OSA, MDD, GAD, ACL, MCL, DDD, IVDS, ED
+# Most pages read per exam when page 1 isn't enough (more = slower).
+Most pages to read = 6
+# Brackets in a condition (built in, matching the Copilot prompt):
+#   repeats the condition  "obstructive sleep apnea (osa)"   -> Obstructive Sleep Apnea
+#   side                   "knee condition (right)"          -> Right Knee
+#   more specific          "heart conditions (atrial fibrillation)" -> Atrial Fibrillation
+#   another condition      "sinusitis (and rhinitis)"        -> Sinusitis; Rhinitis
+#   claimed as             "strain (claimed as back pain)"   -> Back Pain
+
+
+== PART 2: APPROVED NAMES ==
+# A file is only renamed if its new name is on this list. Medical Opinions
+# named by condition and Imaging (<body part>) names don't need to be.
+# To approve a new name, add it here exactly as it should appear.
+
+# DBQs
+DBQ Ankle
+DBQ Artery and Vein
+DBQ Arthritis
+DBQ Back (Thoracolumbar Spine)
+DBQ Central Nervous System and Neuromuscular Diseases
+DBQ Chronic Fatigue Syndrome
+DBQ Cold Injury Residuals
+DBQ Cranial Nerve
+DBQ Dental and Oral
+DBQ Oral and Dental
+DBQ Diabetes
+DBQ Diabetic Sensory-Motor Peripheral Neuropathy
+DBQ Ear
+DBQ Eating Disorders
+DBQ Elbow and Forearm
+DBQ Endocrine Diseases
+DBQ Erectile Dysfunction
+DBQ Esophageal
+DBQ Eye
+DBQ Fibromyalgia
+DBQ Foot
+DBQ Gallbladder
+DBQ Gastrointestinal
+DBQ General Medical
+DBQ General Medical - Separation Health Assessment
+DBQ GERD and Hernias
+DBQ Gulf War
+DBQ Gynecological
+DBQ Hand and Finger
+DBQ Headaches
+DBQ Hearing Loss and Tinnitus
+DBQ Heart
+DBQ Hematologic and Lymphatic
+DBQ Hepatitis, Cirrhosis and Other Liver
+DBQ Hernias
+DBQ Hip and Thigh
+DBQ Hypertension
+DBQ Infectious Diseases
+DBQ Initial PTSD
+DBQ Intestinal
+DBQ Kidney
+DBQ Knee and Lower Leg
+DBQ Larynx and Pharynx
+DBQ Liver
+DBQ Lungs
+DBQ Male Reproductive Organ
+DBQ Mental Disorders
+DBQ Multiple Sclerosis
+DBQ Muscle Injuries
+DBQ Neck
+DBQ Peripheral Nerves
+DBQ Prostate Cancer
+DBQ PTSD
+DBQ Rectum and Anus
+DBQ Residuals of Traumatic Brain Injury
+DBQ Respiratory
+DBQ Review PTSD
+DBQ Scars-Disfigurement
+DBQ Seizure Disorders
+DBQ Shoulder and Arm
+DBQ Sinus
+DBQ Sinusitis, Rhinitis and Other ENT
+DBQ Skin Diseases
+DBQ Sleep Apnea
+DBQ Stomach and Duodenal
+DBQ Temporomandibular Disorders
+DBQ TMJ
+DBQ Thyroid and Parathyroid
+DBQ Tinnitus
+DBQ Urinary Tract
+DBQ Wrist
+
+# Medical Opinion placeholder
+MO DBQ (CONDITION)
+
+# Other C&P documents
+Do Not Travel
+DBQ Notification
+Waiver Option Form
+Contact History
+Claimant Consent to Exceeding Contractual Mileage Limits
+Agreement to Exceed Mileage Limitation
+Sleep Study Information
+Sleep Study-CPAP Evidence
+Radiology Report
+Medical Disability Examination Test Results
+Audiological Evaluation
+Audio Form
+Pulmonary Function Test
+Echocardiogram Report
+CBC With Differential-Platelet
+Lab Results
+Vitals Sheet
+Pre-Examination Details
+Goniometer Acknowledgement
+Addendum Report
+Appointment Information
+Notification of Rescheduled Appointment
+Notification of Cancellation
+Notification of Diagnostic Appointment
+ACE Exam Notification
+Appointment Notification
+Notification of Appointment
+Appointment Confirmation
+Travel Notification
+Medical Opinion Request
+Invoice
+
+
+== PART 3: DBQ TITLE WORDS ==
+# For standard DBQs, the app reads the title above "DISABILITY BENEFITS
+# QUESTIONNAIRE" (or "...BENEFIT QUESTIONNAIRE") and looks for these words,
+# top to bottom. Format:  WORDS IN THE TITLE = name after "DBQ "
+# The result ("DBQ " + name) must also be in Part 2.
+
+# MENTAL DISORDER must stay above PTSD: its title says "(OTHER THAN PTSD...)".
+MENTAL DISORDER = Mental Disorders
+# Initial/Review PTSD variants must stay above plain PTSD.
+INITIAL POST TRAUMATIC = Initial PTSD
+INITIAL POST-TRAUMATIC = Initial PTSD
+REVIEW POST TRAUMATIC = Review PTSD
+REVIEW POST-TRAUMATIC = Review PTSD
+PTSD INITIAL = Initial PTSD
+PTSD REVIEW = Review PTSD
+INITIAL PTSD = Initial PTSD
+REVIEW PTSD = Review PTSD
+PTSD = PTSD
+POST TRAUMATIC STRESS = PTSD
+POST-TRAUMATIC STRESS = PTSD
+HIP AND THIGH = Hip and Thigh
+ANKLE = Ankle
+HEARING LOSS AND TINNITUS = Hearing Loss and Tinnitus
+HEARING LOSS = Hearing Loss and Tinnitus
+TINNITUS = Tinnitus
+KNEE AND LOWER LEG = Knee and Lower Leg
+KNEE = Knee and Lower Leg
+BACK = Back (Thoracolumbar Spine)
+THORACOLUMBAR = Back (Thoracolumbar Spine)
+SHOULDER AND ARM = Shoulder and Arm
+SHOULDER = Shoulder and Arm
+ELBOW AND FOREARM = Elbow and Forearm
+ELBOW = Elbow and Forearm
+WRIST = Wrist
+HAND = Hand and Finger
+FOOT = Foot
+NECK = Neck
+HEADACHE = Headaches
+MIGRAINE = Headaches
+PSYCH = Mental Disorders
+EATING DISORDER = Eating Disorders
+# RESPIRATORY must stay above SLEEP APNEA (its title mentions sleep apnea).
+RESPIRATORY = Respiratory
+LUNG = Lungs
+ASTHMA = Respiratory
+COPD = Respiratory
+SLEEP APNEA = Sleep Apnea
+HYPERTENSION = Hypertension
+DIABETES = Diabetes
+THYROID = Thyroid and Parathyroid
+KIDNEY = Kidney
+# HEPATITIS must stay above LIVER (its title contains both).
+HEPATITIS = Hepatitis, Cirrhosis and Other Liver
+CIRRHOSIS = Hepatitis, Cirrhosis and Other Liver
+LIVER = Liver
+# SINUSITIS/RHINITIS must stay above SINUS.
+SINUSITIS = Sinusitis, Rhinitis and Other ENT
+RHINITIS = Sinusitis, Rhinitis and Other ENT
+NOSE, THROAT, LARYNX = Sinusitis, Rhinitis and Other ENT
+SINUS = Sinus
+EAR CONDITIONS = Ear
+EYE CONDITIONS = Eye
+SKIN = Skin Diseases
+SCAR = Scars-Disfigurement
+DISFIGUREMENT = Scars-Disfigurement
+MUSCLE INJUR = Muscle Injuries
+ARTHRITIS = Arthritis
+MULTIPLE SCLEROSIS = Multiple Sclerosis
+# INFECTIOUS DISEASE must stay above CHRONIC FATIGUE (its title mentions it).
+INFECTIOUS DISEASE = Infectious Diseases
+SEIZURE = Seizure Disorders
+EPILEPSY = Seizure Disorders
+FIBROMYALGIA = Fibromyalgia
+CHRONIC FATIGUE = Chronic Fatigue Syndrome
+COLD INJURY = Cold Injury Residuals
+COLDINJURY = Cold Injury Residuals
+# Any Gulf War title -> DBQ Gulf War. Stays above GENERAL MEDICAL ("Gulf War General Medical Examination").
+GULF WAR = Gulf War
+SEPARATION HEALTH ASSESSMENT = General Medical - Separation Health Assessment
+GENERAL MEDICAL = General Medical
+# CENTRAL NERVOUS must stay above TBI (its title says "except Traumatic Brain Injury").
+CENTRAL NERVOUS = Central Nervous System and Neuromuscular Diseases
+NEUROMUSCULAR = Central Nervous System and Neuromuscular Diseases
+TBI = Residuals of Traumatic Brain Injury
+TRAUMATIC BRAIN = Residuals of Traumatic Brain Injury
+TMJ = TMJ
+TEMPOROMANDIBULAR = Temporomandibular Disorders
+# GERD AND HERNIAS above HERNIA; HERNIA above ORAL ("Femoral" contains "oral").
+GERD AND HERNIAS = GERD and Hernias
+HERNIA = Hernias
+# "Dental and Oral" and "Oral and Dental" are both approved - full phrases first.
+DENTAL AND ORAL = Dental and Oral
+ORAL AND DENTAL = Oral and Dental
+DENTAL = Dental and Oral
+ORAL = Oral and Dental
+GASTROINTESTINAL = Gastrointestinal
+STOMACH = Stomach and Duodenal
+INTESTINAL = Intestinal
+RECTUM = Rectum and Anus
+GALLBLADDER = Gallbladder
+ESOPHAGEAL = Esophageal
+ENDOCRINE = Endocrine Diseases
+HEART = Heart
+CARDIAC = Heart
+HEMATOLOGIC = Hematologic and Lymphatic
+LYMPHATIC = Hematologic and Lymphatic
+ARTERY AND VEIN = Artery and Vein
+# PERIPHERAL NERVES must stay above DIABETIC SENSORY (its title mentions it).
+PERIPHERAL NERVES = Peripheral Nerves
+PERIPHERAL NERVE = Peripheral Nerves
+CRANIAL NERVE = Cranial Nerve
+DIABETIC SENSORY = Diabetic Sensory-Motor Peripheral Neuropathy
+DIABETIC PERIPHERAL NEUROPATHY = Diabetic Sensory-Motor Peripheral Neuropathy
+ERECTILE = Erectile Dysfunction
+MALE REPRODUCTIVE = Male Reproductive Organ
+PROSTATE = Prostate Cancer
+GYNECOLOGICAL = Gynecological
+URINARY = Urinary Tract
+LARYNX = Larynx and Pharynx
+PHARYNX = Larynx and Pharynx
+EATING = Eating Disorders
+
+
+== PART 4: OTHER DOCUMENTS ==
+# Exams with no DBQ title. [New name] starts a rule; lines below it say what to look for:
+#   title: ...     in the heading area of page 1 (first 8 lines)
+#   anywhere: ...  anywhere in the pages read
+#   pattern: ...   a wildcard search (advanced)
+# Several lines of the same kind: any one is enough. Mixed kinds
+# (title + anywhere): it needs one of each. Capitals, line breaks and (for
+# longer phrases) punctuation don't matter. Specific documents come before
+# general ones that share their words.
+
+# First, so nothing on the form (exam names, "claimant") can trigger another rule.
+[Waiver Option Form]
+anywhere: WAIVER OPTION FORM
+anywhere: AM OPTING TO DECLINE THE FOLLOWING EXAM
+
+# "Record review only" without these phrases is Appointment Information.
+[Do Not Travel]
+anywhere: DO NOT TRAVEL TO THIS APPOINTMENT
+anywhere: A MEDICAL PROVIDER WILL REVIEW THE REFERRAL FOR YOUR CLAIM, BUT NOT IN PERSON
+
+# A DBQ title on a later page wins (the app looks behind the cover first).
+[DBQ Notification]
+anywhere: QUESTIONNAIRE(S) HAS/HAVE BEEN COMPLETED
+
+[DBQ Notification]
+title: DBQ NOTIFICATION
+
+# Above Contact History: the consent form also has an "Appointment UUID".
+[Claimant Consent to Exceeding Contractual Mileage Limits]
+anywhere: CLAIMANT CONSENT TO EXCEEDING
+anywhere: EXCEEDING CONTRACTUAL MILEAGE
+
+# The contact log table, or log lines like "Verbal confirmation received by...".
+[Contact History]
+anywhere: LINE ID DATE APPOINTMENT UUID DESCRIPTION
+anywhere: APPOINTMENT UUID
+anywhere: VERBAL CONFIRMATION RECEIVED
+
+[Contact History]
+title: VETERAN CONTACT HISTORY
+
+[Agreement to Exceed Mileage Limitation]
+anywhere: AGREEMENT TO EXCEED MILEAGE
+anywhere: EXCEED MILEAGE LIMITATION
+
+# Optum letter.
+[Sleep Study Information]
+title: SLEEP STUDY INFORMATION
+
+# Imaging report: {bodypart} is filled in from the exam description, side first, e.g.
+# "Three views of the ankle right" -> Imaging (Right Ankle). No body part found -> Radiology Report (below).
+[Imaging ({bodypart})]
+title: RADIOLOGY REPORT
+title: DIAGNOSTIC RADIOLOGY
+title: X-RAY
+title: XRAY
+title: IMAGING RESULT
+title: RAD OP IMAGING
+
+# Optum test results letter about an X-ray / imaging: named by the body part in its comments.
+[Imaging ({bodypart})]
+title: MEDICAL DISABILITY EXAMINATION TEST RESULTS
+anywhere: X-RAY
+anywhere: XRAY
+anywhere: RADIOGRAPH
+anywhere: IMAGING
+
+# Sleep-study material: polysomnography, home sleep test, sleep medicine notes, CPAP setup.
+[Sleep Study-CPAP Evidence]
+anywhere: POLYSOMNOGRAPHY
+anywhere: HOME SLEEP APNEA TEST
+anywhere: SLEEPVIEW
+anywhere: SOMNOLOGY
+anywhere: PORTABLE SLEEP STUDY
+anywhere: POSITIVE AIRWAY PRESSURE
+anywhere: SLEEP STUDY
+anywhere: CPAP
+
+# An imaging report with no body part found.
+[Radiology Report]
+title: RADIOLOGY REPORT
+title: DIAGNOSTIC RADIOLOGY
+title: X-RAY
+title: XRAY
+title: IMAGING RESULT
+title: RAD OP IMAGING
+
+# When the test isn't imaging, or no body part is stated.
+[Medical Disability Examination Test Results]
+title: MEDICAL DISABILITY EXAMINATION TEST RESULTS
+
+# Title only - a Hearing Loss DBQ also mentions "air conduction".
+[Audiological Evaluation]
+title: AUDIOLOGICAL EVALUATION
+
+[Audio Form]
+title: AUDIO FORM
+
+# Title only - a Respiratory DBQ also quotes FEV1 / FVC.
+[Pulmonary Function Test]
+title: SPIROMETRY REPORT
+title: PULMONARY FUNCTION
+title: EASYONE
+
+# Title only - a Heart DBQ also mentions an echocardiogram.
+[Echocardiogram Report]
+title: ECHOCARDIOGRAM REPORT
+title: RESULTS: ECHOCARDIOGRAM
+
+[CBC With Differential-Platelet]
+title: CBC WITH DIFFERENTIAL
+
+[Lab Results]
+title: LAB RESULTS
+
+[Vitals Sheet]
+title: VITALS SHEET
+
+[Pre-Examination Details]
+title: PRE-EXAMINATION DETAILS
+
+[Goniometer Acknowledgement]
+title: GONIOMETER
+
+# The document's own heading only - "ADDENDUM" inside a note doesn't count.
+[Addendum Report]
+title: EXAM ADDENDUM
+title: VES ADDENDUM
+title: ADDENDUM REPORT
+
+# VES letter with the "Appointment Information" bar near the top. On VES
+# letters it comes after the address and an intro paragraph, so it is
+# looked for in the first ~150 words of page 1 (not just the first lines).
+[Appointment Information]
+title: APPOINTMENT INFORMATION
+
+[Appointment Information]
+anywhere: VETERANS EVALUATION SERVICES
+pattern: ^\W*(?:\S+\s+){0,150}?APPOINTMENT INFORMATION
+
+[Notification of Rescheduled Appointment]
+title: NOTIFICATION OF RESCHEDULED
+title: RESCHEDULED APPOINTMENT
+
+[Notification of Cancellation]
+title: CANCELLATION
+
+[Notification of Diagnostic Appointment]
+title: NOTIFICATION OF DIAGNOSTIC
+
+[ACE Exam Notification]
+title: (ACE) EXAM NOTIFICATION
+
+# Optum: "Appointment Notification" with "...Medical Disability Examinations (MDE)" under it.
+[Appointment Notification]
+title: APPOINTMENT NOTIFICATION
+anywhere: MEDICAL DISABILITY EXAMINATIONS (MDE)
+
+# Any other appointment notification letter.
+[Notification of Appointment]
+title: NOTIFICATION OF APPOINTMENT
+title: APPOINTMENT NOTIFICATION
+
+[Appointment Confirmation]
+title: APPOINTMENT CONFIRMATION
+title: CONFIRMATION
+
+[Travel Notification]
+title: TRAVEL NOTIFICATION
+
+# The request letter - an MO DBQ has a DBQ title and is caught first.
+[Medical Opinion Request]
+title: MEDICAL OPINION REQUEST
+
+[Invoice]
+title: INVOICE
+

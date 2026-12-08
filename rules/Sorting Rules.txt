@@ -1,0 +1,428 @@
+#######################################################################
+#  SORTING RULES - RB C-File Organizer
+#
+#  This file decides which C-File folder each document goes to.
+#  The app re-reads it every time a C-File is scanned, so changes take
+#  effect right away. No need to restart anything.
+#
+#  HOW TO READ AND EDIT THIS FILE
+#    [Folder Name]   starts a rule. Must match the C-File subfolder name
+#                    exactly (spaces count; capitals don't).
+#    [Folder\Subfolder]
+#                    a folder inside another folder, e.g.
+#                    [Original Claim\0995-526-ITF]
+#    [Folder] always create
+#                    the folder is created whenever it's needed, even
+#                    if "Create missing folders" isn't ticked.
+#    [First | Fallback]
+#                    goes to the first folder if the C-File has it,
+#                    otherwise to the fallback. (If "Create missing
+#                    folders" is ticked, the first folder is created -
+#                    inside its parent folder for a Folder\Subfolder.)
+#    Lines below it  are phrases. If a phrase appears, the file goes to
+#                    that folder. Capitals don't matter.
+#    pattern: ...    a "wildcard" phrase. ".*" means "anything in
+#                    between", so  pattern: Rating.*Narrative  matches
+#                    "Rating Decision - Narrative".
+#    # ...           a note. The app ignores these lines.
+#
+#  ORDER MATTERS: the app checks rules from top to bottom and the FIRST
+#  match wins. Keep specific rules above general ones. Inside a rule,
+#  the order of the phrases doesn't matter (they're alphabetical here).
+#
+#  Before editing, save a copy of this file so you can go back.
+#######################################################################
+
+
+== PART 1: SORT BY FILE NAME ==
+# Files in Miscellaneous (and loose files in the C-File itself) are
+# matched by their FILE NAME first. This is instant.
+
+# 1. Other Evidence. Checked FIRST, so anything about prison always
+#    goes here (also catches "Prisoner", "Imprisonment", etc.).
+[Other Evidence]
+Automated Review Summary Document
+Prison
+
+# 2. Statements in Support of Claim ALWAYS go to Other Claim Files,
+#    including PTSD / Personal Trauma statements. (Checked before
+#    VA Treatment Records, which also has a "Personal Trauma" rule.)
+[Original Claim\Other Claim Files] always create
+# (also covers "...Statement in Support of Claim for PTSD")
+Statement in Support of Claim
+
+# 3. Anything with 0995, 526, Intent to File or Fully Developed Claim.
+#    The (?<!\d) ... (?!\d) parts mean "not part of a longer number",
+#    so dates like 20230526 and IDs like 05261 DON'T match, but
+#    "21-526EZ", "526 Veterans Application" and "20-0995" do.
+#    Intent to File matches any capitals and "Intent-to-File" too.
+[Original Claim\0995-526-ITF] always create
+Fully Developed Claim
+pattern: (?<!\d)0995(?!\d)
+pattern: (?<!\d)526(?!\d)
+pattern: Intent[\s_-]*to[\s_-]*File
+pattern: \bITF\b
+
+# 4.
+[VA Treatment Records]
+# C&P exams belong here (mostly matters for unprocessed folders of loose files)
+C&P Exam
+CAPRI
+Exam Request
+Medical Treatment Record - Government Facility
+Personal Trauma
+Report of Hospitalization
+VA Exam Worksheet
+VAMC Other Output Reports
+pattern: Request.*Physical Examination
+
+# 5.
+[Private Medical Records]
+General Records Request (Medical)
+Medical Treatment Record - Non - Government Facility
+
+# 6.
+[Appeals]
+Application AMA Review
+BVA Docketing
+DRO Process
+Statement of Case
+Statement of the Case
+Your Rights to Seek Further Review
+pattern: Higher.*Level.*Review
+pattern: Notice.*Disagreement
+
+# 7. The rest of the old Original Claim list.
+#    (526 Veterans Application for Compensation is caught by rule 3.)
+[Original Claim\Other Claim Files] always create
+Agent Fee Agreement
+Application for Increased Comp
+Application Request To Add AndOr Remove
+Appointment of Individual As Claim
+Appointment of Veterans Serv. Org.
+Attorney Revocation Letter
+Change of AddressDirect Deposit Request
+Compensation Checklist
+Exchange of Beneficiary Information
+Freedom of Information Act
+Power of Attorney
+Request for andor Notice of Transfer
+Request for Application Compensation Pension
+Request for and Consent to Release
+Request for Change of Address Cancellation
+Request for Employment Information
+Request for Information
+Tax Abatement Letter
+Third Party Release of Information
+# VA 21-8940 (unemployability application)
+pattern: (?<!\d)8940(?!\d)
+# "Document Evidence Submission" with or without the space
+pattern: Document ?Evidence Submission
+
+# 8.
+[VA Correspondence]
+3rd Party Letter
+5103 DTA
+5103 Notice
+Auto Enrollment Direct Deposit Letter
+Demand Letter
+Direct Deposit Change Letter
+Invalid Direct Deposit Update Letter
+Mandatory Status of Dependents
+Mandatory Verification of Dependents
+Overpayment Flash Notice Of Termination
+Privacy Act Request
+RAMP Opt
+Report of Contact
+Service Disability Insurance Letter
+VCAA Notice
+VCAADTA Letter
+pattern: 5103.*Notice.*Acknowledgement
+pattern: Compensation.*End.*Day
+pattern: Report.*General.*Information
+pattern: Subsequent.*Development.*Letter
+
+# 9.
+[Service Records]
+DPRIS Response
+Military Personnel Record
+Records Research Center Response
+Request Pertaining to Military Records
+pattern: \bSF[\s-]*180\b
+pattern: Certificate.*Release.*Discharge
+# DD214, DD 214, DD-214, DD Form 214
+pattern: DD[\s-]*(?:Form[\s-]*)?214
+# VIS = VADIR Veteran Profile report. The \b marks make it a whole word,
+# so it can't match "Provision", "Revision" or "Division".
+pattern: \bVIS\b
+
+# 10.
+[Service Treatment Records]
+DoD Joint Disability Evaluation Board
+JLVMTF
+Physical Evaluation Board Proceedings
+
+# 11.
+[Decision Letters]
+BVA Decision
+Compensation and Pension Award
+Deferred Rating
+Notice of Benefit Payment
+Proposal to Reduce
+pattern: Rating.*Codesheet
+pattern: Rating.*Narrative
+
+# 12. Files matching these stay in Miscellaneous (office convention).
+[Miscellaneous]
+Application for Education Benefits
+Application for VA Education
+Appointment Letter - Initial Evaluation
+Attorney Fee Calculation
+Birth Certificate
+Counseling Record
+Disabled Veterans Application
+Discontinuance Letter
+Divorce Decree
+Education - General
+Electronic Signatures
+Financial Actions
+Financial Status Report
+Marriage Certificate
+Marriage License
+Notice of Change in Student Status
+Referral Of Indebtedness To Committee
+Rehabilitation Needs Inventory
+Rehabilitation Plan
+SHARE Print Screens
+Social Security Card
+SSA Profile and Benefit Data
+SSASSI
+User Calculations
+Veterans Application for Program of Education
+Vocational Rehabilitation
+VR - 15 10 - Day Letter
+VR&E
+# Chapter 31 (VR&E): matches "Chapter 31", "Ch 31", "Ch. 31", "CH31"
+pattern: \bCh(apter)?\.?\s*31\b
+
+
+== PART 2: FILES TO READ ==
+# Files whose name matched nothing in Part 1 are only READ (with text
+# recognition) if their name contains one of these. Everything else
+# stays put until a rule is added for it.
+# Format:  text in the file name = number of pages to read
+# Returned Mail: the first pages are often the envelope, so read 3.
+# Notification Letter: the real subject can be on page 2.
+# VA Memo and UNKNOWN: have their own steps at the end of Part 4.
+
+Notification Letter = 2
+Returned Mail = 3
+VA Memo = 1
+UNKNOWN = 2
+
+
+== PART 3: FOLDERS LETTERS MAY GO TO ==
+# Safety limit for Notification Letters and Returned Mail. Their
+# evidence lists mention DD214s, appeals, treatment records and so on,
+# which must never pull them into other folders. A Part 4 step for any
+# folder NOT listed here is ignored for these letters.
+# (Steps marked "for VA Memo" have their own limits - see Part 4.)
+
+Decision Letters
+Miscellaneous
+Original Claim\0995-526-ITF
+Original Claim\Other Claim Files
+VA Correspondence
+
+
+== PART 4: SORT BY THE TEXT INSIDE THE LETTER ==
+# Matched against the words on the letter's first pages.
+# Steps are checked in this order and the first match wins; phrases
+# inside a step are alphabetical.
+# Capitals, spacing and punctuation don't matter (text recognition
+# often drops commas or runs words together), but every letter and
+# number of the phrase must be there.
+# Keep phrases long and specific: short ones like "VA" or "CLAIM" match
+# everything. Never use a form NAME as a phrase - letters quote form
+# names in their instructions.
+
+# Step 1: full rating decisions. Must come BEFORE step 2: rating
+# decisions can also contain a dependents paragraph. When both
+# appear, the conditions decision wins. (Trained on Vet-St 00210.)
+# Don't use bare "SERVICE CONNECTION FOR" - it matches appeal-rights
+# boilerplate in dependents-only letters (Vet-St 00820).
+[Decision Letters]
+IS GRANTED WITH AN EVALUATION
+SERVICE CONNECTION FOR MAJOR
+
+# Step 2: minor decisions (dependents, individual unemployability).
+# They use the generic "We made a decision" wording, but office
+# convention sorts them to VA Correspondence, so they come BEFORE
+# step 3. (Vet-V 04130/03850/02940, Vet-C 00650/00570/00150,
+# Vet-St 00820, Vet-W 00050.) "PAY FOR YOUR DEPENDENT" also covers
+# "We couldn't pay for your dependent".
+[VA Correspondence]
+CLAIM FOR ADDITIONAL BENEFITS FOR YOUR DEPENDENTS
+INDIVIDUAL UNEMPLOYABILITY IS DENIED
+PAY FOR YOUR DEPENDENT
+REQUIREMENTS FOR THE DEPENDENCY ALLOWANCE
+WE REMOVED
+WE WILL REMOVE YOUR DEPENDENT
+
+# Step 3: decision cover letters. Must beat the DD214 rule - these
+# letters list the DD214 as evidence. (Vet-S, Vet-M, Vet-C, Vet-H)
+[Decision Letters]
+INDIVIDUAL UNEMPLOYABILITY IS DEFERRED
+REGARDING YOUR ENTITLEMENT
+SERVICE CONNECTION HAS BEEN GRANTED
+WE DETERMINED THAT THE FOLLOWING CONDITION
+WE MADE A DECISION ON YOUR CLAIM
+WE MADE A DECISION ON YOUR VA BENEFITS
+WHAT WE DECIDED IT
+
+# Step 4: general VA letters. Appeal certification / docketing notices
+# stay here on purpose (office convention, kept from the old tool).
+# Returned-mail cover letters ("The enclosed correspondence was
+# returned...") and incomplete-application letters also go here; a
+# decision letter inside returned mail is still caught by steps 1-3.
+# (Service Records, Service Treatment Records and Appeals steps were
+# removed: Part 3 never lets these letters go there.)
+[VA Correspondence]
+APPEAL HAS BEEN DOCKETED
+DUE TO A RECENT LEGISLATIVE CHANGE
+DUE TO A VA PROCESSING ERROR
+GOVERNMENT LIFE INSURANCE
+HAVE CERTIFIED YOUR APPEAL TO THE BOARD
+INCREASING BENEFITS PAYABLE FOR
+INFORMATION AND INSTRUCTIONS FOR COMPLETING
+PRIVATE MEDICAL RECORDS RETRIEVAL CENTER
+REQUEST TO CHANGE YOUR DIRECT DEPOSIT
+SUMMARY OF BENEFITS YOU CURRENTLY RECEIVE
+THANK YOU FOR SUBMITTING AN APPLICATION FOR VA BENEFITS
+THE ENCLOSED CORRESPONDENCE WAS RETURNED TO THE VA REGIONAL OFFICE BY THE US POSTAL SERVICE AS UNDELIVERABLE
+WE ARE RETURNING THIS APPLICATION TO YOU BECAUSE IT WAS INCOMPLETE
+WE ARE STILL PROCESSING YOUR APPLICATION
+WE CONSIDER THIS REQUEST AS AN INFORMAL CLAIM
+
+# Step 5: intent-to-file acknowledgment letters.
+[Original Claim\0995-526-ITF] always create
+INTENT TO FILE
+
+# Step 6: personal documents stay in Miscellaneous.
+[Miscellaneous]
+BIRTH CERTIFICATE
+DECREE OF DIVORCE
+MARRIAGE CERTIFICATE
+MARRIAGE LICENSE
+
+
+# ---------------------------------------------------------------------
+# VA MEMO STEPS
+# A step marked "for VA Memo" is used ONLY for files with "VA Memo" in
+# the name, and VA Memos use ONLY these steps (never steps 1-9 above).
+# A VA Memo that matches neither stays in Miscellaneous.
+# "rename to:" replaces "VA Memo" in the file name, e.g.
+#   20230127 - VA Memo - 01940.pdf -> 20230127 - TERA Memorandum - 01940.pdf
+# ---------------------------------------------------------------------
+
+# Memo step A: Toxic Exposure Risk Activity memos.
+[VA Treatment Records] for VA Memo
+rename to: TERA Memorandum
+TOXIC EXPOSURE RISK ACTIVITY (TERA) MEMORANDUM
+
+# Memo step B: covered-veteran memos (38 U.S.C. 1117 Persian Gulf, and
+# 1119 presumptive toxic exposure). Not renamed; they go to Service Records. Must contain this exact
+# first sentence:
+#   The Department of Defense (DoD) has provided VA with authoritative
+#   data that verifies the Veteran named below meets the definition of
+#   a "Persian Gulf Veteran" as specified by 38 U.S.C 1117.
+# It's a pattern only so that the quote marks, brackets and section
+# sign (which text recognition often misreads) can vary. Every WORD
+# must match exactly.
+[Service Records] for VA Memo
+# Section 1119 version: "...verifies the Veteran named below had military
+# service that constitutes presumptive toxic exposure per 38 U.S.C. 1119"
+HAD MILITARY SERVICE THAT CONSTITUTES PRESUMPTIVE TOXIC EXPOSURE
+Sec. 1119 Covered Veteran
+# Section 1117 version (Persian Gulf Veteran):
+pattern: THE DEPARTMENT OF DEFENSE\W{0,3}D[O0]D\W{0,3}HAS PROVIDED VA WITH AUTHORITATIVE DATA THAT VERIFIES THE VETERAN NAMED BELOW MEETS THE DEFINITION OF A\W{0,4}PERSIAN GULF VETERAN\W{0,4}AS SPECIFIED BY 38 U\W{0,2}S\W{0,2}C\W{0,3}\S?\s?1117
+
+
+# ---------------------------------------------------------------------
+# UNKNOWN STEPS
+# A step marked "for UNKNOWN" is used ONLY for files with "UNKNOWN" in
+# the name, and UNKNOWN files use ONLY these steps.
+# An UNKNOWN file that matches none of them stays where it is.
+# "rename to:" replaces "UNKNOWN" in the file name, e.g.
+#   20240106 - UNKNOWN - 00060.pdf -> 20240106 - ILER IES - 00060.pdf
+# ---------------------------------------------------------------------
+
+# Unknown step A: TERA memorandum. Checked BEFORE the ILER steps:
+# TERA memos ask about the Veteran's "Individual Longitudinal Exposure
+# Record (ILER)" in their questions, so they must not be taken for one.
+[VA Treatment Records] for UNKNOWN
+rename to: TERA Memorandum
+Toxic Exposure Risk Activity (TERA) Memorandum
+Question 1. Does the Veteran qualify for a presumption of exposure(s) for one or more of the following hazards during active military service?
+
+# Unknown step B0: "no ILER record" response - renamed, goes to
+# Service Records. Checked before the ILER record itself.
+[Service Records] for UNKNOWN
+rename to: ILER IES Record Unavailable Response
+ILER IES Record Unavailable Response
+The EDIPI requested is not in the ILER system
+
+# Unknown step B: the ILER record itself
+[Service Records] for UNKNOWN
+rename to: ILER IES
+ILER - Individual Longitudinal Exposure Record
+# Backups in case the title line is misread. These appear on the ILER
+# record itself. (Not the bare words "Individual Longitudinal Exposure
+# Record" - TERA memos and other letters ask about the ILER by name.)
+MOS Potential Conditions
+Information from DMDC
+
+# Unknown step C: incomplete-application letter
+[VA Correspondence] for UNKNOWN
+rename to: Correspondence
+If we receive your completed application more than one year from the date we received your incomplete application, we will consider your claim filed as of the date of receipt of the completed application.
+
+# Unknown step D: VR&E rehabilitation plan - renamed, stays in Miscellaneous
+[Miscellaneous] for UNKNOWN
+rename to: Rehabilitation Plan
+REHABILITATION PLAN Name of Claimant
+Subsistence Allowance Rate Election
+
+
+# Unknown step E: old VA education application (e.g. 1970s, Chapter 34) -
+# renamed, stays in Miscellaneous. Old scans often lose the apostrophe and
+# the "O" of "OR", so the first phrase stops before them.
+[Miscellaneous] for UNKNOWN
+rename to: Veterans Application for Program of Education or Training
+APPLICATION FOR PROGRAM OF EDUCATION
+PROGRAM OF EDUCATION OR TRAINING
+
+# Unknown steps F-H: personal documents - renamed, stay in Miscellaneous.
+# Only the HEADING counts (the first ~25 words of the document), so a
+# letter asking for "a copy of your birth certificate" is not renamed.
+[Miscellaneous] for UNKNOWN
+rename to: Marriage License
+pattern: ^\W*(?:\S+\s+){0,25}?MARRIAGE LICENSE
+
+[Miscellaneous] for UNKNOWN
+rename to: Marriage Certificate
+pattern: ^\W*(?:\S+\s+){0,25}?(?:MARRIAGE CERTIFICATE|CERTIFICATE OF MARRIAGE)
+
+[Miscellaneous] for UNKNOWN
+rename to: Birth Certificate
+pattern: ^\W*(?:\S+\s+){0,25}?(?:BIRTH CERTIFICATE|CERTIFICATE OF (?:LIVE )?BIRTH)
+
+== PART 5: TIDY A FOLDER ==
+# Files sitting loose in this folder (not in its subfolders) are split
+# in two: those matching a rule for the first subfolder (Part 1 by file
+# name, or Part 4 for letters) go there; everything else goes to the
+# second. Both subfolders are created when needed.
+
+Folder = Original Claim
+Matching files go to = Original Claim\0995-526-ITF
+Everything else goes to = Original Claim\Other Claim Files

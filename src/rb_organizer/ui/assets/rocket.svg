@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+  <g transform="rotate(45 32 32)">
+    <!-- Flame -->
+    <polygon points="26,46 38,46 32,62" fill="#FF8C00"/>
+    <polygon points="29,46 35,46 32,56" fill="#FFD60A"/>
+    <!-- Fins -->
+    <polygon points="23,32 23,46 14,50 16,38" fill="#800020"/>
+    <polygon points="41,32 41,46 50,50 48,38" fill="#800020"/>
+    <!-- Body -->
+    <polygon points="32,3 37,8 41,18 42,28 42,46 22,46 22,28 23,18 27,8" fill="#F5F7FA" stroke="#ADCEEB" stroke-width="1.5"/>
+    <!-- Stripe -->
+    <rect x="22" y="38" width="20" height="3" fill="#800020"/>
+    <!-- Window -->
+    <circle cx="32" cy="22" r="6.4" fill="#ADCEEB" stroke="#1B2A4A" stroke-width="1.8"/>
+  </g>
+</svg>

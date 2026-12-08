@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RB C-File Organizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="brand">
+        <img src="assets/rocket.svg" alt="RB Rocket" class="brand-logo" />
+        <div>
+          <div class="brand-title-row">
+            <h1>RB C-File Organizer</h1>
+            <span id="app-version" class="version-pill">v1.0.0</span>
+          </div>
+          <p class="brand-subtitle">Sorts a veteran's C-File into its folders and renames exam documents</p>
+        </div>
+      </div>
+
+      <nav class="header-links" aria-label="Rules and Help">
+        <button class="link-btn" data-rule="sorting">Sorting Rules</button>
+        <button class="link-btn" data-rule="naming">Naming Rules</button>
+        <button class="link-btn" data-rule="copilot">Copilot Prompt</button>
+        <button class="link-btn" data-rule="folder">Rules Folder</button>
+        <button class="link-btn" data-rule="readme">Help</button>
+      </nav>
+    </header>
+    <div class="header-accent"></div>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Control Card: Drop Zone & Options -->
+      <section class="card control-card">
+        <div id="drop-zone" class="drop-zone" tabindex="0">
+          <div class="drop-icon">📁</div>
+          <div class="drop-copy">
+            <strong id="drop-title">Drag &amp; drop a C-File (or Veteran) folder here</strong>
+            <span id="drop-subtitle">Or click Browse to select a folder. First Pass runs automatically on digital PDFs.</span>
+          </div>
+          <button id="btn-browse" class="btn btn-primary" type="button">Browse Folder</button>
+        </div>
+
+        <div class="options-bar">
+          <div class="checkboxes">
+            <label class="check-label" title="Copies the C-File to Desktop/C-File Organizer Test Runs and works only on the copy">
+              <input type="checkbox" id="chk-test-run" />
+              <span>Test run on a Desktop copy</span>
+            </label>
+            <label class="check-label" title="Creates missing destination folders instead of using fallback or skipping">
+              <input type="checkbox" id="chk-create-folders" checked />
+              <span>Create missing folders</span>
+            </label>
+            <label class="check-label" title="Scan every subfolder in the C-File, not just Miscellaneous and VA Treatment Records">
+              <input type="checkbox" id="chk-all-folders" />
+              <span>Scan all folders</span>
+            </label>
+          </div>
+
+          <div class="utility-actions">
+            <button id="btn-undo" class="btn btn-outline" type="button" disabled>Undo Last Batch</button>
+            <button id="btn-control-file" class="btn btn-outline" type="button" disabled>Copy to Control File</button>
+            <button id="btn-reset" class="btn btn-ghost" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div id="admin-warning" class="banner banner-warn hidden"></div>
+        <div id="cfile-banner" class="banner banner-info hidden"></div>
+
+        <!-- Progress Bar -->
+        <div id="progress-wrap" class="progress-wrap hidden">
+          <div class="progress-top">
+            <span id="progress-text">Scanning...</span>
+            <button id="btn-cancel-scan" class="btn btn-xs btn-ghost" type="button">Stop</button>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabs & Search -->
+      <section class="card workspace-card">
+        <div class="tabs-header">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-tab="first-pass" role="tab" aria-selected="true">
+              1. First Pass <span id="badge-fp" class="tab-badge">0</span>
+            </button>
+            <button class="tab-btn" data-tab="second-pass" role="tab" aria-selected="false">
+              2. Second Pass <span id="badge-sp" class="tab-badge">0</span>
+            </button>
+          </div>
+          <div class="search-box">
+            <input type="search" id="table-search" placeholder="Filter files, folders, or reasons..." />
+          </div>
+        </div>
+
+        <!-- TAB 1: FIRST PASS -->
+        <div id="tab-first-pass" class="tab-panel active">
+          <div class="summary-strip" id="fp-summary">
+            <div class="stat-chip"><span class="stat-label">Changed</span><strong id="stat-changed">0</strong></div>
+            <div class="stat-chip"><span class="stat-label">No Change Needed</span><strong id="stat-unchanged">0</strong></div>
+            <div class="stat-chip"><span class="stat-label">Needs Second Pass</span><strong id="stat-remaining">0</strong></div>
+            <div class="stat-chip"><span class="stat-label">Attention / Unsorted</span><strong id="stat-attention">0</strong></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="tbl-first-pass">
+              <thead>
+                <tr>
+                  <th style="width: 145px;">Action</th>
+                  <th>File</th>
+                  <th style="width: 170px;">Source Folder</th>
+                  <th style="width: 185px;">Target Folder</th>
+                  <th style="width: 90px;">Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-first-pass">
+                <tr class="empty-row"><td colspan="5">Drop a C-File folder above to begin.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: SECOND PASS -->
+        <div id="tab-second-pass" class="tab-panel">
+          <div class="second-pass-toolbar">
+            <div class="sp-method-card">
+              <div class="sp-method-head">
+                <strong>Option A: Copilot in Egnyte</strong>
+                <span id="sp-target-count" class="muted">0 files remaining</span>
+              </div>
+              <div class="sp-method-actions">
+                <button id="btn-copy-prompt" class="btn btn-outline" type="button" disabled>Copy Renaming/Sorting Prompt</button>
+                <button id="btn-submit-copilot" class="btn btn-primary" type="button" disabled>Submit Response</button>
+              </div>
+              <textarea id="txt-copilot-answer" rows="3" placeholder="Paste Copilot's full output here (e.g. VA Treatment Records / 20241020 - C&P Exam - 00660.pdf -> ...)"></textarea>
+            </div>
+
+            <div class="sp-method-card sp-ocr-card">
+              <div class="sp-method-head">
+                <strong>Option B: Built-in OS Text Recognition</strong>
+                <span id="ocr-engine-label" class="muted">Zero-setup OCR</span>
+              </div>
+              <p class="sp-ocr-desc">No Copilot today? Read remaining scanned PDFs directly on this computer.</p>
+              <button id="btn-native-ocr" class="btn btn-outline" type="button" disabled>Use Native OS OCR</button>
+            </div>
+          </div>
+
+          <div id="copilot-notes-box" class="banner banner-info hidden"></div>
+
+          <div class="section-subhead">
+            <h3>Review Proposed Changes</h3>
+            <button id="btn-apply-second-pass" class="btn btn-primary" type="button" disabled>Rename and Sort</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="tbl-second-pass">
+              <thead>
+                <tr>
+                  <th style="width: 150px;">Action</th>
+                  <th>File</th>
+                  <th style="width: 140px;">Source</th>
+                  <th style="width: 240px;">New Name</th>
+                  <th style="width: 175px;">Target Folder</th>
+                  <th style="width: 150px;">Check</th>
+                  <th style="width: 75px;">Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-second-pass">
+                <tr class="empty-row"><td colspan="7">No Second Pass items loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="section-subhead manual-head">
+            <h3>Final Manual Check / Unsorted <span id="badge-manual" class="tab-badge">0</span></h3>
+            <span class="muted">Double-click a file to open it, or assign a New Name / Target Folder above and click Rename and Sort.</span>
+          </div>
+
+          <div class="table-wrap manual-wrap">
+            <table class="data-table" id="tbl-manual">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th style="width: 140px;">Source</th>
+                  <th style="width: 220px;">New Name</th>
+                  <th style="width: 175px;">Target Folder</th>
+                  <th>Why</th>
+                  <th style="width: 75px;">Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-manual">
+                <tr class="empty-row"><td colspan="6">No unsorted or attention items.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+      <span id="status-text">Ready</span>
+      <span id="rules-path-text" class="status-meta"></span>
+    </footer>
+  </div>
+
+  <!-- Modal: Show Text the App Read -->
+  <div id="modal-text" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-text-title">Text Read From File</h3>
+        <button id="btn-close-modal" class="btn btn-xs btn-ghost" type="button">✕</button>
+      </div>
+      <pre id="modal-text-body" class="modal-pre"></pre>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

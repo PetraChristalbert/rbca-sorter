@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rb-organizer"
+version = "1.0.0"
+description = "Cross-platform RB C-File Organizer for sorting veteran C-Files and renaming C&P exam PDFs."
+requires-python = ">=3.11"
+dependencies = [
+    "pymupdf>=1.24.0",
+    "pywebview>=5.1",
+    'pyobjc-framework-Vision>=10.0; sys_platform == "darwin"',
+    'pyobjc-framework-Quartz>=10.0; sys_platform == "darwin"',
+    'pyobjc-framework-Cocoa>=10.0; sys_platform == "darwin"',
+    'winrt-runtime>=2.0; sys_platform == "win32"',
+    'winrt-Windows.Foundation>=2.0; sys_platform == "win32"',
+    'winrt-Windows.Foundation.Collections>=2.0; sys_platform == "win32"',
+    'winrt-Windows.Media.Ocr>=2.0; sys_platform == "win32"',
+    'winrt-Windows.Graphics.Imaging>=2.0; sys_platform == "win32"',
+    'winrt-Windows.Storage.Streams>=2.0; sys_platform == "win32"',
+    'winrt-Windows.Globalization>=2.0; sys_platform == "win32"',
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pyinstaller>=6.0",
+]
+
+[tool.setuptools]
+packages = {find = {where = ["src"]}}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

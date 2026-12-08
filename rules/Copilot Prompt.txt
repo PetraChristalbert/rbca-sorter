@@ -1,0 +1,147 @@
+C-FILE ORGANIZER - COPILOT RENAMING PROMPT (CHECKPOINT 2, CONDENSED)
+
+1. TASK AND OUTPUT
+Rename PDF files in one veteran's VA claim file (C-File). Read each target file, decide its type with the rules below, and return a new filename. Follow the rules exactly; never invent a name they don't support.
+
+Return one line per target file (the list in Section 11), grouped by subfolder, then by filename:
+  <subfolder> / <original filename> -> <new filename>
+Add " | MOVE TO: <subfolder>" only when Section 8 puts the file in another subfolder.
+Instead of a new filename, use:
+  -> NO CHANGE (<reason>)        Section 8 row 2, or no Section 8 rule matched
+  -> ATTENTION: <short reason>   no rule matches, or a match is unclear
+Add " [NEW NAME]" after a name that is built from the rules but not on an approved list.
+When two rules seem to fit, use the order in Section 4 and the traps in Section 9; don't guess.
+After the list you may add "NOTES:" with at most 5 short lines. No introduction or summary.
+
+2. SCOPE AND FILENAME FORMAT
+Work only in the "VA Treatment Records" and "Miscellaneous" subfolders of this C-File. Never open, rename or move anything else, and never create, rename or delete folders. Folder names for MOVE TO: Appeals, Decision Letters, Lay Statements, Miscellaneous, Original Claim, Other Evidence, Private Medical Records, Service Records, Service Treatment Records, VA Correspondence, VA Treatment Records.
+Targets (only the files listed in Section 11):
+- YYYYMMDD - C&P Exam - <ID>.pdf, or YYYYMMDD - C&P Exam - MO DBQ (CONDITION) - <ID>.pdf (an MO DBQ waiting for its condition: Section 5) -> Sections 4 to 7.
+- YYYYMMDD - VA Memo - <ID>.pdf, or YYYYMMDD - UNKNOWN - <ID>.pdf -> Section 8.
+Only the middle part of a filename changes. Copy the date and ID from the current filename, character for character - never from the document. If you can't read the current name exactly: ATTENTION: could not read current filename.
+- C&P exams: YYYYMMDD - C&P Exam - <Name> - <ID>.pdf  (e.g. 20191028 - C&P Exam - DBQ Sleep Apnea - 00390.pdf)
+- VA Memo / UNKNOWN: replace "VA Memo" or "UNKNOWN" with the name (e.g. 20240106 - ILER IES - 00060.pdf).
+Hygiene: / becomes -; remove \ : * ? " < > |; "and" instead of "&" (keep "C&P Exam"); one space each side of " - "; no double spaces or trailing punctuation; never a person's name, SSN, address, claim number or a date from inside the document.
+
+3. READING
+The type is almost always decided by the title at the top of page 1. "Title" = the large heading in the top third of page 1 (or of the first page of a document inside a bundle), never a phrase inside a sentence. Read further only when needed: MO DBQs until the condition is found; DBQ Notifications to the end (a DBQ or report may follow); no clear title -> first 3 pages. If a page has little or no text, read the page image. Skip note headers ("LOCAL TITLE: C&P EXAM", "STANDARD TITLE: ...") - the real title is the centred line(s) just above "Disability Benefits Questionnaire". Read spaced-out text ("s i n u s e s") as words. Ignore watermarks, fax banners, repeated headers and footers, signatures and "For Internal VA Use".
+
+4. DECISION ORDER FOR C&P EXAMS
+1. Find every DBQ title: a condition or body-system name followed by "Disability Benefit(s) Questionnaire", or the VA style "INTERNAL VETERANS AFFAIRS USE / <NAME> DISABILITY BENEFITS QUESTIONNAIRE".
+2. If there is one, the FIRST DBQ title names the file - even after a DBQ Notification, invoice or letter, and even in a bundle of several DBQs. Title says "Medical Opinion" -> Section 5; otherwise Section 6.
+3. No DBQ title -> Section 7, top to bottom; first match wins.
+4. Nothing matches -> ATTENTION with a short description.
+Not DBQ titles: the sentence "The Disability Benefits Questionnaire(s) has/have been completed..." (DBQ Notification); an instruction to ALSO COMPLETE another form or questionnaire; a "Medical Opinion" section INSIDE another DBQ (only the title decides).
+
+5. MEDICAL OPINION DBQS
+Name: MO DBQ (<Condition>) or MO DBQ (<Condition 1>; <Condition 2>). Not found confidently -> MO DBQ (CONDITION).
+The name is the CLAIMED CONDITION - never the cause (PTSD, TERA, an in-service injury, "1117/1119 Covered Veteran") and never the exam category.
+5A. Where to look, in order:
+1. Every restatement of the requested opinion: "Section II - Restatement of Requested Opinion" (2A), "Section 1 - Restatement of Requested Opinion" (1A, VES/Optum), or "a. Opinion from general remarks" (older notes), each up to "Indicate type of exam...". Collect a condition from each block ("MEDICAL OPINION 1 OF 2", repeated restatements).
+2. If they name no condition (e.g. generic Gulf War text about the four disability patterns): the rationale (Gulf War Opinion, often 7B; TERA opinion, often 8C or Section 7).
+3. Never the "Indicate type of exam..." line (2B, 1B, "b."): it holds categories like "DBQ NEURO Peripheral Nerves", "ENT", "osa".
+4. Still nothing -> MO DBQ (CONDITION).
+A plain-language description counts as the condition; use it as written ("vision problems" -> Vision Problems, not a diagnosis from the rationale).
+5B. Wordings that carry the condition X:
+- "Does the Veteran have a diagnosis of (a) X that is at least as likely..."
+- "Is / Was the Veteran's X at least as likely..." / "...aggravated..." (also "X (which clearly and unmistakably existed prior to service)")
+- "...currently diagnosed condition(s) related to the Veteran's claimed X, is at least as likely..."
+- "...support that the claimed X, which..."
+- "...the Veteran's claimed conditions, to include: A) X B) Y..." -> X; Y
+- "The Veteran has claimed a disability pattern related to X..." / "...disability pattern for X is either..."
+- Rationale: "The claimed condition of X was less/more likely..." / "Veteran's X is a disease with..."
+What follows X names the cause and is ignored ("caused by", "proximately due to or the result of", "incurred in or caused by", "aggravated beyond its natural progression by").
+5C. Clean-up:
+1. Drop leading (a), a, an, the, claimed, currently diagnosed. Keep right / left / bilateral.
+2. Cut at the first of: with, w/, associated with, secondary to, due to, related to, as a result of, caused by, that is, which ("left hamstring tear with residuals" -> Left Hamstring Tear).
+3. Drop trailing "...", periods and commas.
+4. Brackets: only repeats the condition -> drop ("obstructive sleep apnea (osa)" -> Obstructive Sleep Apnea; "hypertension (htn) (high blood pressure)" -> Hypertension; "cerebrovascular accident (cva, stroke)" -> Cerebrovascular Accident). "(claimed as X)" -> X. Side or location -> into the name ("knee condition (right)" -> Right Knee). More specific condition -> replaces the general one ("heart conditions (atrial fibrillation)" -> Atrial Fibrillation). A different condition -> second condition ("sinusitis (and rhinitis)" -> Sinusitis; Rhinitis).
+5. Drop "condition(s)" after a body part ("right ankle condition" -> Right Ankle); keep words naming the kind of problem ("Left Knee Limitation of Extension").
+6. Side first ("ankle right" -> Right Ankle).
+7. Capitalise each word; lowercase unless first: of, and, or, the, in, on, to, a, an, for, at, by, as, vs. Keep in capitals: PTSD, TBI, GERD, TMJ, COPD, IBS, OSA, MDD, GAD, ACL, MCL, DDD, IVDS, ED.
+8. Several conditions: order of appearance, joined with "; ", no repeats. Claimed as one stays together ("Anxiety and Depression").
+5D. Use MO DBQ (CONDITION) when a condition is over 60 characters or the name over 120; when it still contains question words ("medical records support", "currently diagnosed", "toxic exposure", "in-service", "at least as likely", "disability pattern"); or when two places name clearly different conditions for the same opinion.
+
+6. STANDARD DBQS
+Name: DBQ <Name>. From the DBQ title: remove "Disability Benefits Questionnaire", "Internal Veterans Affairs Use" and "Condition(s)" (keep "Diseases", "Disorders"); remove qualifier brackets starting "(Including", "(Excluding", "(Except", "(Not Including", "(Other Than" ("Ear Conditions (Including Vestibular and Infectious Conditions)" -> Ear). Match the whole title to the list, never part of a word ("Femoral" is not "Oral"); prefer the longer, more specific name. Not on the list -> cleaned title in title case, / as -, plus " [NEW NAME]".
+Special cases: PTSD title with "Initial" -> DBQ Initial PTSD; with "Review" -> DBQ Review PTSD; otherwise DBQ PTSD ("Post Traumatic Stress Disorder" = PTSD). Mental Disorders (other than PTSD) -> DBQ Mental Disorders. Any "Gulf War General Medical Examination" -> DBQ Gulf War (no diagnosis added). Separation Health Assessment -> DBQ General Medical - Separation Health Assessment.
+Approved names (all start with "DBQ "): Ankle; Artery and Vein; Arthritis; Back (Thoracolumbar Spine); Central Nervous System and Neuromuscular Diseases; Chronic Fatigue Syndrome; Cold Injury Residuals; Cranial Nerve; Dental and Oral; Oral and Dental; Diabetes (title "Diabetes Mellitus"); Diabetic Sensory-Motor Peripheral Neuropathy; Ear; Eating Disorders; Elbow and Forearm; Endocrine Diseases; Erectile Dysfunction; Esophageal; Eye; Fibromyalgia; Foot; Gallbladder (title "Gallbladder and Pancreas"); Gastrointestinal; General Medical (title "General Medical Examination"); General Medical - Separation Health Assessment; GERD and Hernias; Gulf War; Gynecological; Hand and Finger; Headaches; Hearing Loss and Tinnitus; Heart; Hematologic and Lymphatic; Hepatitis, Cirrhosis and Other Liver; Hernias; Hip and Thigh; Hypertension; Infectious Diseases; Initial PTSD; Intestinal; Kidney (title "Kidney Conditions (Nephrology)"); Knee and Lower Leg; Larynx and Pharynx; Liver; Lungs (title "Lung Conditions"); Male Reproductive Organ; Mental Disorders; Multiple Sclerosis; Muscle Injuries; Neck (title "Neck (Cervical Spine)"); Peripheral Nerves; Prostate Cancer; PTSD; Rectum and Anus; Residuals of Traumatic Brain Injury; Respiratory; Review PTSD; Scars-Disfigurement (title "Scars / Disfigurement"); Seizure Disorders; Shoulder and Arm; Sinus; Sinusitis, Rhinitis and Other ENT (title "...Other Conditions of the Nose, Throat, Larynx and Pharynx"); Skin Diseases; Sleep Apnea; Stomach and Duodenal; Temporomandibular Disorders; TMJ; Thyroid and Parathyroid; Tinnitus; Urinary Tract; Wrist.
+
+7. OTHER C&P DOCUMENTS (no DBQ title in the file)
+Top to bottom; first match wins. "Title" = heading at the top of page 1; "anywhere" = any page read. Capitals, line breaks and punctuation don't matter. Specific rows come before general ones.
+1. Do Not Travel - anywhere "DO NOT TRAVEL TO THIS APPOINTMENT" or "A MEDICAL PROVIDER WILL REVIEW THE REFERRAL FOR YOUR CLAIM, BUT NOT IN PERSON". (A VES "record review only" letter without these phrases is row 22.)
+2. DBQ Notification - title "DBQ Notification" with "The Disability Benefits Questionnaire(s) has/have been completed and is/are being submitted for adjudication purposes" (QTC / Leidos QTC; invoice pages fine). A later DBQ title wins (Section 4); a later imaging report -> row 8.
+3. Waiver Option Form - anywhere "WAIVER OPTION FORM" or "AM OPTING TO DECLINE THE FOLLOWING EXAM".
+4. Contact History - table with columns "Line ID / Date / Appointment UUID / Description", title "Veteran Contact History", or log lines like "Verbal confirmation received by...".
+5. Claimant Consent to Exceeding Contractual Mileage Limits - anywhere "CLAIMANT CONSENT TO EXCEEDING" or "EXCEEDING CONTRACTUAL MILEAGE".
+6. Agreement to Exceed Mileage Limitation - anywhere "AGREEMENT TO EXCEED MILEAGE" or "EXCEED MILEAGE LIMITATION".
+7. Sleep Study Information - title "Sleep Study Information" (Optum letter).
+8. Imaging (<Body Part>) - an imaging report (title or header "Radiology Report", "Diagnostic Radiology", "X-ray", or "Exam/Description" + "Findings" + "Impression" for a body part), or an Optum "Medical Disability Examination Test Results" letter whose text says the test was an X-ray/imaging and whose comments name the body part. Body part from the exam description or comments, side first: "Three views of the ankle right" -> Imaging (Right Ankle); several -> Imaging (Right Ankle; Left Knee). "Findings:" / "Impression:" inside a DBQ, sleep report or note don't count.
+9. Sleep Study-CPAP Evidence - sleep-study material only: polysomnography, home sleep apnea test (HSAT), sleep medicine notes, CPAP / positive airway pressure setup, sleep-test result letters. Mixed with unrelated notes -> ATTENTION.
+10. Radiology Report - an imaging report (row 8) with no body part found.
+11. Medical Disability Examination Test Results - that title, when the test isn't imaging or no body part is stated.
+12. Audiological Evaluation - title. ("Air conduction" / "pure tone average" in a Hearing Loss DBQ don't count.)
+13. Audio Form - title.
+14. Pulmonary Function Test - title or header "Spirometry Report", "Pulmonary Function" or "EasyOne", with FEV1 / FVC. (Not a Respiratory DBQ quoting FEV1.)
+15. Echocardiogram Report - title or header "Echocardiogram Report" or "Results: Echocardiogram".
+16. CBC With Differential-Platelet - report header "CBC With Differential".
+17. Lab Results - title.
+18. Vitals Sheet - title.
+19. Pre-Examination Details - title.
+20. Goniometer Acknowledgement - title containing "Goniometer".
+21. Addendum Report - "Exam Addendum", "VES Addendum" or "Addendum" as the document's own heading ("Has ADDENDA", "ADDENDUM STATUS: COMPLETED" inside a note don't count).
+22. Appointment Information - VES letter with an "APPOINTMENT INFORMATION" bar near the top of page 1 (nowhere else counts).
+23. Notification of Rescheduled Appointment - title.
+24. Notification of Cancellation - title containing "Cancellation".
+25. Notification of Diagnostic Appointment - title.
+26. ACE Exam Notification - title "(ACE) Exam Notification".
+27. Appointment Notification - Optum title "Appointment Notification" with "Veterans Benefits Administration (VBA) Medical Disability Examinations (MDE)" under it.
+28. Notification of Appointment - any other letter titled "Notification of Appointment" or "Appointment Notification".
+29. Appointment Confirmation - title "Confirmation" or "Appointment Confirmation" ("Verbal confirmation received" is row 4).
+30. Travel Notification - title.
+31. Medical Opinion Request - title. (An MO DBQ has a DBQ title and is caught first.)
+32. Invoice - title "INVOICE", with no DBQ Notification page in the file.
+
+8. VA MEMO AND UNKNOWN FILES
+Read page 1 of a VA Memo and the first 2 pages of an UNKNOWN file. First match wins. No match -> NO CHANGE (no rule matched).
+1. VA Memo containing "Toxic Exposure Risk Activity (TERA) Memorandum" -> TERA Memorandum | MOVE TO: VA Treatment Records
+2. VA Memo that is a DoD/VA covered-veteran memo: 38 U.S.C. Sec. 1117 (first sentence "The Department of Defense (DoD) has provided VA with authoritative data that verifies the Veteran named below meets the definition of a 'Persian Gulf Veteran' as specified by 38 U.S.C Sec. 1117") or Sec. 1119 (subject "Toxic Exposure - Sec. 1119 Covered Veteran"; sentence ends "...had military service that constitutes presumptive toxic exposure per 38 U.S.C. Sec. 1119"; one page, from the "Office of Automated Benefits Delivery", "TO: VBMS eFolder"). Not the TERA Memorandum (row 1). -> NO CHANGE (Section 1117/1119 covered veteran memo), plus "| MOVE TO: Service Records" if it is elsewhere.
+3. UNKNOWN containing "Toxic Exposure Risk Activity (TERA) Memorandum" or "Question 1. Does the Veteran qualify for a presumption of exposure(s) for one or more of the following hazards during active military service?" -> TERA Memorandum, VA Treatment Records
+4. UNKNOWN containing "ILER IES Record Unavailable Response" or "The EDIPI requested is not in the ILER system" -> ILER IES Record Unavailable Response, Service Records
+5. UNKNOWN containing "ILER - Individual Longitudinal Exposure Record", "MOS Potential Conditions" or "Information from DMDC" -> ILER IES, Service Records
+6. UNKNOWN containing "If we receive your completed application more than one year from the date we received your incomplete application, we will consider your claim filed as of the date of receipt of the completed application." -> Correspondence, VA Correspondence
+7. UNKNOWN containing "REHABILITATION PLAN Name of Claimant" or "Subsistence Allowance Rate Election" -> Rehabilitation Plan, Miscellaneous
+8. UNKNOWN containing "Application for Program of Education" or "Program of Education or Training" -> Veterans Application for Program of Education or Training, Miscellaneous
+9. UNKNOWN whose own heading is "Marriage License" -> Marriage License, Miscellaneous
+10. UNKNOWN whose own heading is "Marriage Certificate" or "Certificate of Marriage" -> Marriage Certificate, Miscellaneous
+11. UNKNOWN whose own heading is "Birth Certificate", "Certificate of Birth" or "Certificate of Live Birth" -> Birth Certificate, Miscellaneous
+Rows 9-11 need the document itself to be the license or certificate; a letter that only mentions one doesn't count.
+Row 3 comes before row 5 on purpose: TERA memos mention the ILER by name.
+
+9. FINAL CHECK (mistakes seen in real files)
+- A section heading ("Medical Opinion" inside a Male Reproductive or PTSD DBQ, "SECTION VII - REMARKS") is not a title.
+- The cause is not the condition: "Is the Veteran's sleep apnea ... proximately due to PTSD?" -> Sleep Apnea.
+- The exam category ("Indicate type of exam: DBQ NEURO Peripheral Nerves") is never the MO condition.
+- Generic Gulf War restatement -> condition from the rationale ("The claimed condition of left lower extremity radiculopathy...").
+- "Addendum", "Findings:", "Impression:", "Procedure:", "Appointment Information", "Air conduction", "FEV1", "Sleep study" appear inside DBQs and notes; they count only where Section 7 says.
+- A DBQ Notification page followed by a DBQ is named by the DBQ. A bundle of DBQs is named by the first title (e.g. Gulf War, Headaches, Skin and MO DBQs -> DBQ Gulf War).
+- An Optum test results letter and the radiology report it summarises are both Imaging (<Body Part>); their IDs keep them apart.
+- Empty text layer -> read the page image before deciding; never ATTENTION for a scan you didn't look at.
+- Date and ID must match the current filename exactly (an exam date of 5/9/2025 inside "20250617 - C&P Exam - 00470.pdf" does not change 20250617).
+- Every name is on an approved list, follows a Section 5-7 pattern, or carries " [NEW NAME]"; no "/", no person's name, no other dates.
+
+10. EXAMPLES (subfolder left off)
+20191028 - C&P Exam - 00410.pdf -> 20191028 - C&P Exam - DBQ Notification - 00410.pdf (notification + invoice, no DBQ title)
+20191028 - C&P Exam - 00370.pdf -> 20191028 - C&P Exam - Sleep Study-CPAP Evidence - 00370.pdf (sleep notes, home test, CPAP; "ADDENDUM" inside ignored)
+20191028 - C&P Exam - 00360.pdf -> 20191028 - C&P Exam - MO DBQ (Sleep Apnea) - 00360.pdf (PTSD is the cause)
+20171220 - C&P Exam - 00560.pdf -> 20171220 - C&P Exam - DBQ Male Reproductive Organ - 00560.pdf (its "Medical Opinion" section doesn't count)
+20260527 - C&P Exam - 00140.pdf -> 20260527 - C&P Exam - MO DBQ (Obstructive Sleep Apnea) - 00140.pdf ("claimed obstructive sleep apnea, is at least as likely")
+20240610 - C&P Exam - 00900.pdf -> 20240610 - C&P Exam - MO DBQ (Left Lower Extremity Radiculopathy) - 00900.pdf (generic Gulf War restatement; rationale)
+20240223 - C&P Exam - 01480.pdf -> 20240223 - C&P Exam - MO DBQ (Migraine; Fibromyalgia) - 01480.pdf ("to include: A) Migraine B) Fibromyalgia")
+20150721 - C&P Exam - 02920.pdf -> 20150721 - C&P Exam - MO DBQ (Broken Nose; Acid Reflux) - 02920.pdf (two restatements)
+20240529 - C&P Exam - 01060.pdf -> 20240529 - C&P Exam - DBQ Urinary Tract - 01060.pdf (qualifier brackets removed)
+20150901 - C&P Exam - 02820.pdf -> 20150901 - C&P Exam - DBQ Gulf War - 02820.pdf (bundle; first title)
+20240303 - C&P Exam - 01380.pdf -> 20240303 - C&P Exam - Imaging (Right Ankle) - 01380.pdf (scanned report: "Three views of the ankle right")
+20260527 - C&P Exam - 00120.pdf -> 20260527 - C&P Exam - Sleep Study-CPAP Evidence - 00120.pdf (no text layer; page image shows a polysomnography report)
+20260527 - C&P Exam - 00130.pdf -> 20260527 - C&P Exam - Contact History - 00130.pdf (Line ID / Date / Appointment UUID / Description table)
+20260527 - C&P Exam - 00150.pdf -> 20260527 - C&P Exam - Appointment Information - 00150.pdf (VES bar; "record review only" is not Do Not Travel)
