@@ -13,23 +13,61 @@ to explain everything clearly in plain, friendly, step-by-step language.
 ================================================================================
 0. QUICK START — WHAT TO CLICK FIRST (macOS & WINDOWS)
 ================================================================================
-If you downloaded this repository folder (rbca-sorter):
-- On macOS: Double-click "Launch Mac.command" in the main folder.
-  * Prerequisite: Python 3.11+ (https://www.python.org/downloads/macos/).
-  * If macOS says "cannot be opened because it is from an unidentified
-    developer" or refuses to run it: right-click "Launch Mac.command" -> Open,
-    or go to System Settings > Privacy & Security > Open Anyway.
-  * On first launch, it automatically creates ".venv", installs all required
-    packages (PyMuPDF, PyWebView, Apple Vision PyObjC), and opens the app.
-- On Windows: Double-click "Launch Windows.bat" in the main folder.
-  * Prerequisite: Python 3.11+ (check "Add python.exe to PATH" during install).
-  * On first launch, it automatically creates ".venv", installs dependencies,
-    and opens the app.
+If you downloaded this repository from GitHub (as a ZIP or via git clone):
 
-If you were given a pre-built standalone app instead of the source folder:
-- On macOS: Move "RB C-File Organizer.app" out of Downloads (e.g. into
+A. macOS (Step-by-Step)
+-----------------------
+1. Extract the downloaded ZIP (e.g. you will get a folder like
+   "rbca-sorter-main" or "rbca-sorter" in your Downloads folder).
+   * Tip: Move the folder out of Downloads (e.g. to Desktop or Documents) so
+     it is easy to find and keep.
+2. Install Python 3.11 or newer (only needed once):
+   - Download the official macOS installer from:
+     https://www.python.org/downloads/macos/
+     (OR if you use Homebrew: `brew install python@3.12`)
+   - Note: If macOS pops up a dialog saying `"python3" requires the command
+     line developer tools`, either install the Python.org package (recommended,
+     needs no Xcode tools) or click Install if you prefer Apple's tools.
+3. Unblock the downloaded macOS launcher (required once for GitHub ZIPs):
+   When you download a ZIP from GitHub, macOS adds a security quarantine lock
+   AND removes the executable permission from "Launch Mac.command".
+   Open Terminal (Cmd + Space, type "Terminal", press Enter) and run:
+     cd ~/Downloads/rbca-sorter-main
+     xattr -cr .
+     chmod +x "Launch Mac.command"
+     ./"Launch Mac.command"
+   (Adjust the folder path if you moved it or if it is named "rbca-sorter".)
+   * GUI alternative for the quarantine lock (if +x is already set):
+     Double-click "Launch Mac.command" once -> click Done/Cancel -> open
+     System Settings > Privacy & Security -> scroll to Security -> click
+     "Open Anyway".
+   * If macOS says "You do not have appropriate access privileges":
+     That specifically means the ZIP stripped the executable bit; run
+     `chmod +x "Launch Mac.command"` in Terminal once.
+4. What happens on first launch:
+   - The launcher creates a local ".venv" folder inside the project, installs
+     PyMuPDF, PyWebView, and Apple Vision PyObjC packages (takes ~30-60 seconds
+     once), and then opens the "RB C-File Organizer" window.
+   - Every time after that, simply double-clicking "Launch Mac.command" opens
+     the app immediately without reinstalling anything.
+
+B. Windows (Step-by-Step)
+-------------------------
+1. Extract the downloaded ZIP (e.g. to Desktop or Documents).
+2. Install Python 3.11 or newer (only needed once):
+   - Download from https://www.python.org/downloads/windows/
+   - IMPORTANT: On the first screen of the Python installer, check the box
+     "Add python.exe to PATH" before clicking Install Now.
+3. Double-click "Launch Windows.bat" in the main folder.
+   - If Windows SmartScreen asks, click "More info" -> "Run anyway".
+   - First launch creates ".venv", installs dependencies, and opens the app.
+   - Every launch after that opens immediately.
+
+C. If You Were Given a Pre-Built Standalone App (.app / .exe)
+--------------------------------------------------------------
+- macOS: Move "RB C-File Organizer.app" out of Downloads (e.g. into
   /Applications) and double-click it. (See Section 7 if Gatekeeper blocks it.)
-- On Windows: Double-click "RB C-File Organizer.exe". (See Section 7 if
+- Windows: Double-click "RB C-File Organizer.exe". (See Section 7 if
   SmartScreen prompts.)
 
 ================================================================================

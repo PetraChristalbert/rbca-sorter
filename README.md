@@ -27,11 +27,18 @@ Built with **Python 3.11+**, **PyWebView** (clean white-themed UI), **PyMuPDF** 
 
 ## Quick Start (1-Click Launchers)
 1. Install **Python 3.11+** ([macOS](https://www.python.org/downloads/macos/) / [Windows](https://www.python.org/downloads/windows/) — check *Add python.exe to PATH* on Windows).
-2. Double-click:
-   - **macOS**: `Launch Mac.command` *(first time: right-click → Open if macOS Gatekeeper asks)*
-   - **Windows**: `Launch Windows.bat`
+2. **macOS (first time after downloading ZIP from GitHub)**:
+   macOS quarantines downloaded scripts and ZIPs strip executable permissions. Run once in Terminal:
+   ```bash
+   cd ~/Downloads/rbca-sorter-main
+   xattr -cr .
+   chmod +x "Launch Mac.command"
+   ./"Launch Mac.command"
+   ```
+   After that, double-click **`Launch Mac.command`** in Finder anytime.
+3. **Windows**: Double-click **`Launch Windows.bat`**.
 
-The launcher automatically creates `.venv`, installs dependencies, and opens the app.
+The launcher automatically creates `.venv`, installs dependencies once, and opens the app.
 
 ---
 
