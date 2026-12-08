@@ -267,11 +267,19 @@ class OrganizerApi:
         try:
             resolved = resolve_cfile_folder(folder_path)
             if resolved is None:
+                p_check = Path(str(folder_path).strip())
+                if not p_check.exists():
+                    detail = f"Path not accessible or invalid: {folder_path!r} (try Browse Folder)"
+                elif not p_check.is_dir():
+                    detail = f"Dropped item is a file, not a folder: {p_check.name}"
+                else:
+                    subs = [e.name for e in p_check.iterdir() if e.is_dir()][:6]
+                    detail = f"Checked '{p_check.name}' (subfolders seen: {', '.join(subs) or 'none'})"
                 return {
                     "ok": False,
                     "error": (
                         "That doesn't look like a C-File folder "
-                        "(expected 'Miscellaneous' or 'VA Treatment Records' inside)."
+                        f"(expected 'Miscellaneous' or 'VA Treatment Records' inside). {detail}"
                     ),
                 }
             cfile_path, cfile_note = resolved

@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 from rb_organizer.models import FolderRule, SortingRules
 from rb_organizer.rules import normalize_folder_path, squeeze_whitespace
@@ -12,6 +13,15 @@ from rb_organizer.rules import normalize_folder_path, squeeze_whitespace
 _CFILE_MARKERS: tuple[str, ...] = (
     "Miscellaneous",
     "VA Treatment Records",
+    "Service Records",
+    "Decision Letters",
+    "Original Claim",
+    "VA Correspondence",
+    "Appeals",
+    "Service Treatment Records",
+    "Private Medical Records",
+    "Lay Statements",
+    "Other Evidence",
 )
 _INVALID_FILENAME_CHARS_RE = re.compile(r'[\\:*?"<>|\x00-\x08\x0b\x0c\x0e-\x1f]')
 _AMP_PRESERVE_CP_RE = re.compile(r"(C&P\s+Exam)|&", re.IGNORECASE)
@@ -117,41 +127,65 @@ def test_is_cfile(path: str | Path) -> bool:
     return any(find_subfolder(root, marker) is not None for marker in _CFILE_MARKERS)
 
 
+def _clean_input_path(path: str | Path) -> Path:
+    if isinstance(path, Path):
+        return path
+    raw = str(path).strip().strip('"').strip("'")
+    if raw.startswith("file://"):
+        parsed = urlparse(raw)
+        raw = unquote(parsed.path)
+        if os.name == "nt" and len(raw) >= 3 and raw[0] == "/" and raw[2] == ":":
+            raw = raw[1:]
+    return Path(raw).expanduser()
+
+
 def resolve_cfile_folder(path: str | Path) -> tuple[Path, str | None] | None:
-    """Resolve a C-File root from path or a unique direct child directory.
+    """Resolve a C-File root from path or a unique child directory (up to 2 levels down).
 
     Returns (cfile_path, note) where note is None when path itself is a C-File
-    and a descriptive string when a unique direct child C-File is used.
-    Returns None if neither path nor a unique direct child is a C-File.
+    and a descriptive string when a unique child C-File is used.
+    Returns None if neither path nor a unique child is a C-File.
     """
-    root = Path(path)
+    root = _clean_input_path(path)
     if not root.is_dir():
         return None
 
     if test_is_cfile(root):
         return (root, None)
 
-    matches: list[Path] = []
-    try:
-        with os.scandir(root) as entries:
-            for entry in entries:
-                try:
-                    if not entry.is_dir():
+    def _child_dirs(d: Path) -> list[Path]:
+        out: list[Path] = []
+        try:
+            with os.scandir(d) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir() and not entry.name.startswith("."):
+                            out.append(Path(entry.path))
+                    except OSError:
                         continue
-                except OSError:
-                    continue
-                candidate = Path(entry.path)
-                if test_is_cfile(candidate):
-                    matches.append(candidate)
-                    if len(matches) > 1:
-                        return None
-    except OSError:
+        except OSError:
+            pass
+        return out
+
+    level1 = _child_dirs(root)
+    matches1 = [c for c in level1 if test_is_cfile(c)]
+    if len(matches1) == 1:
+        found = matches1[0]
+        return (found, f"Using C-File subfolder '{found.name}' inside '{root.name}'.")
+    if len(matches1) > 1:
         return None
 
-    if len(matches) == 1:
-        found = matches[0]
-        note = f"Using C-File subfolder '{found.name}' inside '{root.name}'."
-        return (found, note)
+    matches2: list[Path] = []
+    for d1 in level1:
+        for d2 in _child_dirs(d1):
+            if test_is_cfile(d2):
+                matches2.append(d2)
+                if len(matches2) > 1:
+                    return None
+    if len(matches2) == 1:
+        rel = matches2[0].relative_to(root).as_posix()
+        return (matches2[0], f"Using C-File subfolder '{rel}' inside '{root.name}'.")
+
     return None
 
 
