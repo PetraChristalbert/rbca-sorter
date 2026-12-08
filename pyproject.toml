@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Cross-platform RB C-File Organizer for sorting veteran C-Files and renaming C&P exam PDFs."
 requires-python = ">=3.11"
 dependencies = [
-    "pymupdf>=1.24.0",
+    "pymupdf>=1.24.0,<1.26.0",
     "pywebview>=5.1",
     'pyobjc-framework-Vision>=10.0; sys_platform == "darwin"',
     'pyobjc-framework-Quartz>=10.0; sys_platform == "darwin"',

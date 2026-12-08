@@ -7,10 +7,13 @@ echo   RB C-File Organizer - Windows Launcher
 echo ==========================================
 
 if exist ".venv\Scripts\python.exe" (
-    echo Launching RB C-File Organizer...
-    set "PYTHONPATH=src"
-    ".venv\Scripts\python.exe" -m rb_organizer.app
-    exit /b 0
+    ".venv\Scripts\python.exe" -c "import fitz, webview" >nul 2>nul
+    if not errorlevel 1 (
+        echo Launching RB C-File Organizer...
+        set "PYTHONPATH=src"
+        ".venv\Scripts\python.exe" -m rb_organizer.app
+        exit /b 0
+    )
 )
 
 where python >nul 2>nul
@@ -21,7 +24,7 @@ if not errorlevel 1 (
         python -m venv .venv
         echo Installing dependencies ^(pymupdf, pywebview, Windows WinRT OCR^)...
         ".venv\Scripts\python.exe" -m pip install --upgrade pip
-        ".venv\Scripts\python.exe" -m pip install -e .
+        ".venv\Scripts\python.exe" -m pip install --prefer-binary -e .
         goto :launch
     )
 )
@@ -47,8 +50,8 @@ if not defined UV_EXE (
 
 echo Installing Python 3.12 and dependencies into .venv...
 "%UV_EXE%" python install 3.12
-"%UV_EXE%" venv .venv --python 3.12
-"%UV_EXE%" pip install --python ".venv\Scripts\python.exe" -e .
+"%UV_EXE%" venv .venv --python 3.12 --clear
+"%UV_EXE%" pip install --python ".venv\Scripts\python.exe" --only-binary pymupdf -e .
 
 :launch
 if not exist ".venv\Scripts\python.exe" (

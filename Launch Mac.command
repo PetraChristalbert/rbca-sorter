@@ -7,8 +7,8 @@ echo "=========================================="
 echo "  RB C-File Organizer — macOS Launcher"
 echo "=========================================="
 
-# If already set up, launch immediately!
-if [ -x ".venv/bin/python" ]; then
+# If already set up and dependencies are installed, launch immediately!
+if [ -x ".venv/bin/python" ] && .venv/bin/python -c "import fitz, webview" 2>/dev/null; then
   echo "Launching RB C-File Organizer..."
   PYTHONPATH=src .venv/bin/python -m rb_organizer.app
   exit 0
@@ -50,7 +50,7 @@ if [ -n "$PYTHON_BIN" ]; then
   "$PYTHON_BIN" -m venv .venv
   echo "Installing dependencies (pymupdf, pywebview, Apple Vision PyObjC)..."
   .venv/bin/python -m pip install --upgrade pip
-  .venv/bin/python -m pip install -e .
+  .venv/bin/python -m pip install --prefer-binary -e .
 else
   # 2. No Python 3.11+ found -> auto-install standalone Python 3.12 via uv (no admin required)
   echo "Python 3.11+ not found. Downloading standalone Python 3.12 automatically..."
@@ -79,8 +79,8 @@ else
 
   echo "Installing Python 3.12 and dependencies into .venv..."
   "$UV_BIN" python install 3.12
-  "$UV_BIN" venv .venv --python 3.12
-  "$UV_BIN" pip install --python .venv/bin/python -e .
+  "$UV_BIN" venv .venv --python 3.12 --clear
+  "$UV_BIN" pip install --python .venv/bin/python --only-binary pymupdf -e .
 fi
 
 echo "Launching RB C-File Organizer..."
