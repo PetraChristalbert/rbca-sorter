@@ -2,77 +2,56 @@
 
 A fast, cross-platform (**macOS** & **Windows**) desktop application for organizing veteran VA Claim Files (**C-Files**), renaming C&P exam PDFs, and syncing a flat **Control File** mirror.
 
-Built with **Python 3.11+**, **PyWebView** (clean white-themed UI), **PyMuPDF** (in-process multi-threaded PDF text extraction), and zero-setup native OS text recognition (**Apple Vision** on macOS, **Windows WinRT OCR** on Windows).
-
 ---
 
-## Key Features
-- **First Pass (Automatic)**: Sorts loose files and `Miscellaneous` by filename/letter rules, tidies `Original Claim` into `0995-526-ITF` and `Other Claim Files`, and renames digital C&P Exam & Medical Opinion DBQ PDFs in-process.
-- **Second Pass (Copilot or Native OS OCR)**:
-  - **Option A — Copilot in Egnyte**: Copies a pre-built prompt + remaining file list to your clipboard, parses Copilot's output, and verifies every suggestion against document text before applying.
-  - **Option B — Native OS OCR**: Reads remaining scanned/image PDFs locally using **Apple Vision** (macOS) or **Windows WinRT OCR** (Windows) with automatic 90°/180°/270° rotation handling.
-- **Safety & Privacy**:
-  - **Test Run Mode**: Copies the C-File to `Desktop/C-File Organizer Test Runs/<veteran>` and works only on the copy.
-  - **7-Day Undo**: Reverses First Pass or Second Pass batches (with `.DS_Store`-aware folder cleanup).
-  - **Local-Only Logs & Cache**: Undo logs and read cache are stored locally (`~/Library/Application Support/RB C-File Organizer` on macOS, `%LOCALAPPDATA%\RB C-File Organizer` on Windows) and auto-purged after 7 days.
-  - **Control File Sync**: Copies final files flat into a sibling `Control File` folder using timestamp-preserving `shutil.copy2`.
-- **100% Rule-Compatible**: Uses editable [Sorting Rules.txt](rules/Sorting%20Rules.txt), [Naming Rules.txt](rules/Naming%20Rules.txt), and [Copilot Prompt.txt](rules/Copilot%20Prompt.txt).
+## Simple Setup Guide (From GitHub ZIP)
 
----
+> **No manual Python installation required.** The 1-click launchers automatically download standalone Python 3.12 and all required libraries on the very first run.
 
-## Documentation
-- **[guide.txt](guide.txt)**: Complete, AI-ready user & technical guide (including first-time macOS Gatekeeper & Windows SmartScreen instructions).
-
----
-
-## Quick Start (1-Click Launchers — Auto-Installs Python!)
-No manual Python installation required — the launchers automatically download standalone Python 3.12 (via `uv`, no admin rights needed) and install dependencies on first run.
-
-1. **macOS (first time after downloading ZIP from GitHub)**:
-   macOS quarantines downloaded scripts and ZIPs strip executable permissions. Run once in Terminal:
-   ```bash
-   cd ~/Downloads/rbca-sorter-main
-   xattr -cr .
-   chmod +x "Launch Mac.command"
-   ./"Launch Mac.command"
-   ```
-   After that, double-click **`Launch Mac.command`** in Finder anytime.
-2. **Windows**: Double-click **`Launch Windows.bat`**.
-
----
-
-## Running From Terminal (Python 3.11+)
+### Windows
+1. Download this repository as a **ZIP** from GitHub (`Code` → `Download ZIP`) and **extract (unzip)** the folder.
+2. Open the extracted folder and **double-click `Launch Windows.bat`**.
+   - If Windows SmartScreen pops up (*"Windows protected your PC"*), click **More info** → **Run anyway**.
+   - *(Tip: Do **not** use "Run as administrator", because Windows blocks dragging folders from File Explorer into elevated apps.)*
+3. **Wait ~30–60 seconds** on the first run while it automatically downloads Python 3.12 and dependencies.
+4. **When it's done**, the white **RB C-File Organizer** window opens automatically. Next time, double-clicking `Launch Windows.bat` opens it in ~1 second.
 
 ### macOS
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -e .
-PYTHONPATH=src python3 -m rb_organizer.app
-```
-
-### Windows (PowerShell)
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -e .
-$env:PYTHONPATH = "src"
-python -m rb_organizer.app
-```
+1. Download this repository as a **ZIP** from GitHub (`Code` → `Download ZIP`) and **double-click the ZIP** to unzip it.
+2. **Right-click the unzipped folder** (`rbca-sorter-main`) → choose **New Terminal at Folder** *(or **Services → New Terminal at Folder**)*.
+3. Paste this one-time command and press **Enter**:
+   ```bash
+   xattr -cr . && chmod +x "Launch Mac.command" && ./"Launch Mac.command"
+   ```
+   *(This clears the GitHub download lock, enables the launcher, and starts setup — no `cd` needed.)*
+4. **Wait ~30–60 seconds** on the first run while it automatically downloads standalone Python 3.12 and dependencies (Apple Vision OCR + PyMuPDF + PyWebView).
+5. **When it's done**, the white **RB C-File Organizer** window opens automatically. From then on, simply **double-click `Launch Mac.command`** in Finder anytime (~1 second).
 
 ---
 
-## Building Standalone Executables (Zero-Setup for End Users)
-- **macOS (`.app` bundle)**: Run `./packaging/build_macos.sh` on a Mac → outputs `dist/RB C-File Organizer.app`.
-- **Windows (`.exe`)**: Run `.\packaging\build_windows.ps1` on Windows → outputs `dist\RB C-File Organizer.exe`.
+## How It Works (The Workflow)
 
-> **First-Time Launch Note**: See Section 7 of [guide.txt](guide.txt) if macOS Gatekeeper or Windows SmartScreen prompts on first launch.
+1. **Drop a Folder (First Pass — Automatic)**
+   - Tick **Test run on a Desktop copy** if you want to test safely on a copy first.
+   - Drag and drop a **C-File** (or **Veteran**) folder onto the drop box, or click **Browse Folder**.
+   - The app immediately sorts loose files and `Miscellaneous` using [Sorting Rules.txt](rules/Sorting%20Rules.txt), tidies `Original Claim` into `0995-526-ITF` / `Other Claim Files`, and renames digital C&P Exam & Medical Opinion PDFs using [Naming Rules.txt](rules/Naming%20Rules.txt).
+
+2. **Leftover Scans (Second Pass — Copilot or Built-in OS OCR)**
+   - Any scanned/image PDFs that First Pass couldn't read go to **2. Second Pass**.
+   - **Option A — Copilot in Egnyte**: Click **Copy Renaming/Sorting Prompt**, paste into Copilot, paste Copilot's reply back, and click **Submit Response** (the app verifies every line).
+   - **Option B — Native OS OCR**: Click **Use Native OS OCR** to read the scanned pages locally using **Apple Vision** (macOS) or **Windows WinRT OCR** (Windows).
+
+3. **Review, Apply & Control File**
+   - Review or edit any **New Name** / **Target Folder** inline, then click **Rename and Sort**.
+   - The app automatically copies all final files flat into the sibling **Control File** folder (using timestamp-preserving `shutil.copy2`) and keeps a **7-day Undo** log (**Undo Last Batch**).
 
 ---
 
-## Running Tests
-```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-```
+## Full Guide & Rule Files
+- **[guide.txt](guide.txt)**: Complete user, AI-ready, and troubleshooting reference (including macOS Gatekeeper & Windows SmartScreen details).
+- **Rules**: [Sorting Rules.txt](rules/Sorting%20Rules.txt), [Naming Rules.txt](rules/Naming%20Rules.txt), [Copilot Prompt.txt](rules/Copilot%20Prompt.txt).
+
+## Standalone Builds & Tests (Optional, For Developers)
+- **macOS `.app` bundle**: `./packaging/build_macos.sh` → `dist/RB C-File Organizer.app`
+- **Windows `.exe`**: `.\packaging\build_windows.ps1` → `dist\RB C-File Organizer.exe`
+- **Unit Tests**: `PYTHONPATH=src python3 -m unittest discover -s tests -v`

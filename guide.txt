@@ -11,46 +11,46 @@ Quick Start, First-Time OS Security handlers, and Complete Project File Map)
 to explain everything clearly in plain, friendly, step-by-step language.
 
 ================================================================================
-0. QUICK START — WHAT TO CLICK FIRST (macOS & WINDOWS)
+0. QUICK START — FROM GITHUB ZIP DOWNLOAD (macOS & WINDOWS)
 ================================================================================
-If you downloaded this repository from GitHub (as a ZIP or via git clone):
+No manual Python installation is required. The 1-click launchers automatically
+download standalone Python 3.12 (via Astral's "uv", no admin rights needed) and
+install all required dependencies on the very first run.
 
-A. macOS (Step-by-Step — Zero Manual Python Install Needed)
-------------------------------------------------------------
-1. Extract the downloaded ZIP (e.g. "rbca-sorter-main" or "rbca-sorter").
-   * Tip: Move the folder out of Downloads (e.g. to Desktop or Documents).
-2. Unblock the downloaded macOS launcher (required once for GitHub ZIPs):
-   When you download a ZIP from GitHub, macOS adds a security quarantine lock
-   AND removes the executable permission from "Launch Mac.command".
-   Open Terminal (Cmd + Space, type "Terminal", press Enter) and run:
-     cd ~/Downloads/rbca-sorter-main
-     xattr -cr .
-     chmod +x "Launch Mac.command"
-     ./"Launch Mac.command"
-   (Adjust the folder path if you moved it or if it is named "rbca-sorter".)
-   * GUI alternative for the quarantine lock (if +x is already set):
-     Double-click "Launch Mac.command" once -> click Done/Cancel -> open
-     System Settings > Privacy & Security -> scroll to Security -> click
-     "Open Anyway".
-   * If macOS says "You do not have appropriate access privileges":
-     Run `chmod +x "Launch Mac.command"` in Terminal once.
-3. What happens automatically on first launch:
-   - The launcher checks for Python 3.11+. If none is found, it automatically
-     downloads standalone Python 3.12 via Astral's "uv" (no admin password
-     or installer wizard needed!), creates ".venv", installs PyMuPDF,
-     PyWebView, and Apple Vision PyObjC packages, and opens the app window.
-   - Every time after that, double-clicking "Launch Mac.command" opens the
-     app immediately in ~1 second.
+A. macOS (Step-by-Step)
+-----------------------
+1. Download the ZIP from GitHub and double-click it to unzip (you will get a
+   folder such as "rbca-sorter-main").
+   * Tip: Move the unzipped folder out of Downloads (e.g. to Desktop or
+     Documents) if you want to keep it tidy.
+2. Right-click the unzipped folder -> choose "New Terminal at Folder"
+   (or Services -> New Terminal at Folder).
+3. Paste this one-time command and press Enter (no "cd" command needed):
+     xattr -cr . && chmod +x "Launch Mac.command" && ./"Launch Mac.command"
+   * This clears macOS's download quarantine lock, enables the launcher, and
+     starts the automatic setup.
+4. What to expect & how long it takes:
+   - First launch takes ~30-60 seconds while it automatically downloads
+     standalone Python 3.12, PyMuPDF, PyWebView, and Apple Vision OCR packages
+     into ".venv".
+   - When finished, the white "RB C-File Organizer" window opens automatically.
+   - Every time after this, simply double-click "Launch Mac.command" in Finder
+     and it opens in ~1 second.
 
-B. Windows (Step-by-Step — Zero Manual Python Install Needed)
---------------------------------------------------------------
-1. Extract the downloaded ZIP (e.g. to Desktop or Documents).
-2. Double-click "Launch Windows.bat" in the main folder.
-   - If Windows SmartScreen asks, click "More info" -> "Run anyway".
-   - If Python 3.11+ is not installed yet, the launcher automatically
-     downloads standalone Python 3.12 via "uv" (no admin rights needed),
-     creates ".venv", installs dependencies, and opens the app window.
-   - Every launch after that opens immediately.
+B. Windows (Step-by-Step)
+-------------------------
+1. Download the ZIP from GitHub and extract (unzip) the folder.
+2. Open the extracted folder and double-click "Launch Windows.bat".
+   - If Windows SmartScreen pops up ("Windows protected your PC"), click
+     "More info" -> "Run anyway".
+   - Do NOT use "Run as administrator" if you want to drag-and-drop folders
+     from File Explorer (Windows blocks drag-and-drop into elevated windows).
+3. What to expect & how long it takes:
+   - First launch takes ~30-60 seconds while it automatically downloads
+     standalone Python 3.12 and dependencies into ".venv".
+   - When finished, the white "RB C-File Organizer" window opens automatically.
+   - Every time after this, double-clicking "Launch Windows.bat" opens it in
+     ~1 second.
 
 C. If You Were Given a Pre-Built Standalone App (.app / .exe)
 --------------------------------------------------------------
