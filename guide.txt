@@ -15,20 +15,11 @@ to explain everything clearly in plain, friendly, step-by-step language.
 ================================================================================
 If you downloaded this repository from GitHub (as a ZIP or via git clone):
 
-A. macOS (Step-by-Step)
------------------------
-1. Extract the downloaded ZIP (e.g. you will get a folder like
-   "rbca-sorter-main" or "rbca-sorter" in your Downloads folder).
-   * Tip: Move the folder out of Downloads (e.g. to Desktop or Documents) so
-     it is easy to find and keep.
-2. Install Python 3.11 or newer (only needed once):
-   - Download the official macOS installer from:
-     https://www.python.org/downloads/macos/
-     (OR if you use Homebrew: `brew install python@3.12`)
-   - Note: If macOS pops up a dialog saying `"python3" requires the command
-     line developer tools`, either install the Python.org package (recommended,
-     needs no Xcode tools) or click Install if you prefer Apple's tools.
-3. Unblock the downloaded macOS launcher (required once for GitHub ZIPs):
+A. macOS (Step-by-Step — Zero Manual Python Install Needed)
+------------------------------------------------------------
+1. Extract the downloaded ZIP (e.g. "rbca-sorter-main" or "rbca-sorter").
+   * Tip: Move the folder out of Downloads (e.g. to Desktop or Documents).
+2. Unblock the downloaded macOS launcher (required once for GitHub ZIPs):
    When you download a ZIP from GitHub, macOS adds a security quarantine lock
    AND removes the executable permission from "Launch Mac.command".
    Open Terminal (Cmd + Space, type "Terminal", press Enter) and run:
@@ -42,25 +33,23 @@ A. macOS (Step-by-Step)
      System Settings > Privacy & Security -> scroll to Security -> click
      "Open Anyway".
    * If macOS says "You do not have appropriate access privileges":
-     That specifically means the ZIP stripped the executable bit; run
-     `chmod +x "Launch Mac.command"` in Terminal once.
-4. What happens on first launch:
-   - The launcher creates a local ".venv" folder inside the project, installs
-     PyMuPDF, PyWebView, and Apple Vision PyObjC packages (takes ~30-60 seconds
-     once), and then opens the "RB C-File Organizer" window.
-   - Every time after that, simply double-clicking "Launch Mac.command" opens
-     the app immediately without reinstalling anything.
+     Run `chmod +x "Launch Mac.command"` in Terminal once.
+3. What happens automatically on first launch:
+   - The launcher checks for Python 3.11+. If none is found, it automatically
+     downloads standalone Python 3.12 via Astral's "uv" (no admin password
+     or installer wizard needed!), creates ".venv", installs PyMuPDF,
+     PyWebView, and Apple Vision PyObjC packages, and opens the app window.
+   - Every time after that, double-clicking "Launch Mac.command" opens the
+     app immediately in ~1 second.
 
-B. Windows (Step-by-Step)
--------------------------
+B. Windows (Step-by-Step — Zero Manual Python Install Needed)
+--------------------------------------------------------------
 1. Extract the downloaded ZIP (e.g. to Desktop or Documents).
-2. Install Python 3.11 or newer (only needed once):
-   - Download from https://www.python.org/downloads/windows/
-   - IMPORTANT: On the first screen of the Python installer, check the box
-     "Add python.exe to PATH" before clicking Install Now.
-3. Double-click "Launch Windows.bat" in the main folder.
+2. Double-click "Launch Windows.bat" in the main folder.
    - If Windows SmartScreen asks, click "More info" -> "Run anyway".
-   - First launch creates ".venv", installs dependencies, and opens the app.
+   - If Python 3.11+ is not installed yet, the launcher automatically
+     downloads standalone Python 3.12 via "uv" (no admin rights needed),
+     creates ".venv", installs dependencies, and opens the app window.
    - Every launch after that opens immediately.
 
 C. If You Were Given a Pre-Built Standalone App (.app / .exe)

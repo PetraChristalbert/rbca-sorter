@@ -7,7 +7,14 @@ echo "=========================================="
 echo "  RB C-File Organizer — macOS Launcher"
 echo "=========================================="
 
-# Find Python 3.11+ across PATH, Homebrew, python.org Frameworks, and pyenv
+# If already set up, launch immediately!
+if [ -x ".venv/bin/python" ]; then
+  echo "Launching RB C-File Organizer..."
+  PYTHONPATH=src .venv/bin/python -m rb_organizer.app
+  exit 0
+fi
+
+# 1. Look for an existing Python 3.11+ on this Mac
 PYTHON_BIN=""
 CANDIDATES=(
   python3.13
@@ -37,24 +44,43 @@ for candidate in "${CANDIDATES[@]}"; do
   fi
 done
 
-if [ -z "$PYTHON_BIN" ]; then
-  echo ""
-  echo "ERROR: Python 3.11 or newer was not found."
-  echo "If you downloaded the python-3.x.x-macos11.pkg file, double-click it to finish installing Python first."
-  echo "Otherwise download it from: https://www.python.org/downloads/macos/ (or 'brew install python@3.12')."
-  echo ""
-  read -r -p "Press Enter to close..."
-  exit 1
-fi
-
-echo "Using Python: $PYTHON_BIN ($("$PYTHON_BIN" --version))"
-
-if [ ! -d ".venv" ]; then
+if [ -n "$PYTHON_BIN" ]; then
+  echo "Found Python: $PYTHON_BIN ($("$PYTHON_BIN" --version))"
   echo "First-time setup: creating virtual environment (.venv)..."
   "$PYTHON_BIN" -m venv .venv
   echo "Installing dependencies (pymupdf, pywebview, Apple Vision PyObjC)..."
   .venv/bin/python -m pip install --upgrade pip
   .venv/bin/python -m pip install -e .
+else
+  # 2. No Python 3.11+ found -> auto-install standalone Python 3.12 via uv (no admin required)
+  echo "Python 3.11+ not found. Downloading standalone Python 3.12 automatically..."
+  UV_BIN=""
+  for u in uv "$HOME/.local/bin/uv" "$HOME/.cargo/bin/uv" /opt/homebrew/bin/uv /usr/local/bin/uv; do
+    if command -v "$u" >/dev/null 2>&1 || [ -x "$u" ]; then
+      UV_BIN="$u"
+      break
+    fi
+  done
+
+  if [ -z "$UV_BIN" ]; then
+    echo "Downloading uv Python manager..."
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+    UV_BIN="$(command -v uv || echo "$HOME/.local/bin/uv")"
+  fi
+
+  if [ ! -x "$UV_BIN" ] && ! command -v "$UV_BIN" >/dev/null 2>&1; then
+    echo ""
+    echo "ERROR: Could not auto-download Python (no internet or curl failed)."
+    echo "Please install Python 3.12 manually from https://www.python.org/downloads/macos/ and re-run."
+    read -r -p "Press Enter to close..."
+    exit 1
+  fi
+
+  echo "Installing Python 3.12 and dependencies into .venv..."
+  "$UV_BIN" python install 3.12
+  "$UV_BIN" venv .venv --python 3.12
+  "$UV_BIN" pip install --python .venv/bin/python -e .
 fi
 
 echo "Launching RB C-File Organizer..."
