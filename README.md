@@ -2,6 +2,27 @@
 
 A fast, cross-platform (**macOS** & **Windows**) desktop application for organizing veteran VA Claim Files (**C-Files**), renaming C&P exam PDFs, and syncing a flat **Control File** mirror.
 
+## What Is This For?
+When a veteran's VA Claim File (C-File) is downloaded, documents are often mixed into `Miscellaneous` or given generic filenames like `20241020 - C&P Exam - 00660.pdf`.
+
+**RB C-File Organizer** automatically:
+- Moves documents into the right C-File folders (e.g., `Service Records`, `Decision Letters`, `VA Treatment Records`, `Original Claim/0995-526-ITF`).
+- Renames C&P exams and Medical Opinions to clear, standardized names (e.g., `20241020 - C&P Exam - DBQ Knee and Lower Leg - 00660.pdf`).
+- Keeps a flat **Control File** copy up to date and lets you **Undo** any batch for 7 days.
+
+```mermaid
+flowchart LR
+    A["1. Drop C-File or Veteran Folder"] --> B["First Pass (Instant Auto-Sort & Rename)"]
+    B --> C{"Scanned PDFs Left?"}
+    C -- "No" --> F["Control File Synced + 7-Day Undo"]
+    C -- "Yes" --> D["2. Second Pass"]
+    D --> D1["Option A: Copilot in Egnyte"]
+    D --> D2["Option B: Built-in Mac/Windows OCR"]
+    D1 --> E["3. Review & Click 'Rename and Sort'"]
+    D2 --> E
+    E --> F
+```
+
 ---
 
 ## Simple Setup Guide (From GitHub ZIP)
