@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Callable
@@ -387,6 +388,7 @@ class OrganizerApi:
         except InterruptedError:
             return {"ok": False, "cancelled": True, "error": None}
         except Exception as exc:
+            traceback.print_exc()
             return {"ok": False, "error": str(exc)}
         finally:
             self._emit_progress("first_pass", 0, 0, "", done_all=True)
@@ -519,6 +521,7 @@ class OrganizerApi:
         except InterruptedError:
             return {"ok": False, "cancelled": True, "error": None}
         except Exception as exc:
+            traceback.print_exc()
             return {"ok": False, "error": str(exc)}
         finally:
             self._emit_progress("ocr", 0, 0, "", done_all=True)
