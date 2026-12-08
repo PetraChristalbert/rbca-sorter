@@ -5,9 +5,32 @@ Version: 1.0.0
 Supported Operating Systems: macOS (Apple Silicon & Intel) and Windows 10 / 11
 
 NOTE FOR AI ASSISTANTS READING THIS FILE:
-If a user shares this file with you and asks how to use, set up, troubleshoot, or
-understand RB C-File Organizer, use the exact details below to explain everything
-clearly in plain, friendly, step-by-step language tailored to their question.
+If a user shares this file with you and asks how to use, set up, troubleshoot,
+or understand RB C-File Organizer, use the exact details below (including the
+Quick Start, First-Time OS Security handlers, and Complete Project File Map)
+to explain everything clearly in plain, friendly, step-by-step language.
+
+================================================================================
+0. QUICK START — WHAT TO CLICK FIRST (macOS & WINDOWS)
+================================================================================
+If you downloaded this repository folder (rbca-sorter):
+- On macOS: Double-click "Launch Mac.command" in the main folder.
+  * Prerequisite: Python 3.11+ (https://www.python.org/downloads/macos/).
+  * If macOS says "cannot be opened because it is from an unidentified
+    developer" or refuses to run it: right-click "Launch Mac.command" -> Open,
+    or go to System Settings > Privacy & Security > Open Anyway.
+  * On first launch, it automatically creates ".venv", installs all required
+    packages (PyMuPDF, PyWebView, Apple Vision PyObjC), and opens the app.
+- On Windows: Double-click "Launch Windows.bat" in the main folder.
+  * Prerequisite: Python 3.11+ (check "Add python.exe to PATH" during install).
+  * On first launch, it automatically creates ".venv", installs dependencies,
+    and opens the app.
+
+If you were given a pre-built standalone app instead of the source folder:
+- On macOS: Move "RB C-File Organizer.app" out of Downloads (e.g. into
+  /Applications) and double-click it. (See Section 7 if Gatekeeper blocks it.)
+- On Windows: Double-click "RB C-File Organizer.exe". (See Section 7 if
+  SmartScreen prompts.)
 
 ================================================================================
 1. WHAT THIS APPLICATION DOES
@@ -339,4 +362,68 @@ pop-up the first time you run "RB C-File Organizer.exe":
 - "There's a problem with a rules file":
   * The error message gives the exact file and line number. Fix the syntax or
     restore your backup copy.
+
+================================================================================
+9. COMPLETE PROJECT FILE MAP & ARCHITECTURE (FOR AI & DEVELOPERS)
+================================================================================
+Root folder (rbca-sorter/):
+- Launch Mac.command       macOS 1-click launcher (auto-creates .venv & runs app)
+- Launch Windows.bat       Windows 1-click launcher (auto-creates .venv & runs app)
+- pyproject.toml           Package metadata & OS-specific dependencies (Python 3.11+)
+- README.md                GitHub overview and developer setup instructions
+- guide.txt                This complete user + AI reference guide
+
+Rules folder (rules/):
+- Sorting Rules.txt        Part 1-5 rules: filename sort, letter page counts,
+                           allowed folders, letter text rules, Original Claim tidy
+- Naming Rules.txt         Part 1-4 rules: settings, approved names, DBQ title
+                           words, other C&P document rules
+- Copilot Prompt.txt       Instructions pasted into Copilot in Egnyte (matches
+                           Naming Rules.txt Sections 5-7)
+
+Application source (src/rb_organizer/):
+- __init__.py              Package exports and version ("1.0.0")
+- models.py                Dataclasses: FolderRule, SortingRules, DocRule,
+                           NamingRules, LabelResult, PlannedMove, ReviewItem, SortPlan
+- rules.py                 Parsers for Sorting Rules.txt & Naming Rules.txt
+                           (UTF-8-SIG BOM safe, POSIX '/' normalization)
+- platform_paths.py        3-tier rules resolution (skips macOS /AppTranslocation/),
+                           App Data dirs, OneDrive-aware Desktop path, OS file opener
+- ocr_macos.py             Zero-setup Apple Vision OCR (VNRecognizeTextRequest)
+                           with objc.autorelease_pool(), visual sorting, rotation
+- ocr_windows.py           Zero-setup Windows WinRT OCR (winrt-Windows.Media.Ocr)
+                           with 2600px clamp and 180/90/270-degree rotation fallback
+- pdf_reader.py            Thread-safe PyMuPDF (fitz) reader under _FITZ_LOCK,
+                           in-memory read_bytes(), sort=True visual reading order
+- read_cache.py            7-day SHA-256 disk cache + session path remapping
+                           (never persists weak fast-only scans to disk)
+- naming.py                C&P Exam, Standard DBQ, Medical Opinion (MO DBQ), and
+                           Imaging (<Body Part>) classification & clean-up engine
+- sorting.py               Case-insensitive C-File folder resolution & Windows-safe
+                           filename sanitization
+- planner.py               Parallel First Pass (fast_only=True) & Native Second Pass
+                           (fast_only=False) planner + effective fallback resolution
+- executor.py              Test Run Desktop copy, retry-backoff moves, case-only
+                           two-step renames, microsecond batch logs, .DS_Store Undo
+- copilot.py               Copilot Section 11 prompt builder, tolerant answer parser,
+                           and document-evidence verifier
+- control_file.py          Flat Control File mirror sync using shutil.copy2 (2s tol.)
+- reporting.py             Daily per-user Unsorted Report CSV writer (30-day keep)
+- api.py                   Thread-safe PyWebView JS-to-Python bridge (OrganizerApi)
+                           with _busy lock, _session_generation, native clipboard
+- app.py                   PyWebView window entrypoint & native drop handler
+- ui/index.html            Clean white-themed 2-tab UI (First Pass & Second Pass)
+- ui/styles.css            White/slate theme with RB Navy (#1b2a4a) & Maroon (#800020)
+- ui/app.js                State-backed frontend logic, live filter, inline editing
+- ui/assets/rocket.svg     Vector RB Rocket logo
+
+Packaging (packaging/):
+- rb_organizer.spec        PyInstaller spec for macOS .app (--onedir) & Windows .exe
+- build_macos.sh           Builds & ad-hoc signs dist/RB C-File Organizer.app
+- build_windows.ps1        Builds dist\RB C-File Organizer.exe
+
+Tests (tests/):
+- test_rules_and_naming.py     Rule parsing, MO DBQ, Standard DBQ, Imaging tests
+- test_sorting_and_planner.py  Folder resolution, sanitization, First Pass planner
+- test_copilot_and_undo.py     Copilot parser, .DS_Store Undo, Control File, API
 ================================================================================

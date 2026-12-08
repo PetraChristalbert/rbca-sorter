@@ -25,7 +25,17 @@ Built with **Python 3.11+**, **PyWebView** (clean white-themed UI), **PyMuPDF** 
 
 ---
 
-## Running From Source (Python 3.11+)
+## Quick Start (1-Click Launchers)
+1. Install **Python 3.11+** ([macOS](https://www.python.org/downloads/macos/) / [Windows](https://www.python.org/downloads/windows/) — check *Add python.exe to PATH* on Windows).
+2. Double-click:
+   - **macOS**: `Launch Mac.command` *(first time: right-click → Open if macOS Gatekeeper asks)*
+   - **Windows**: `Launch Windows.bat`
+
+The launcher automatically creates `.venv`, installs dependencies, and opens the app.
+
+---
+
+## Running From Terminal (Python 3.11+)
 
 ### macOS
 ```bash
