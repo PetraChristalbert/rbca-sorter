@@ -18,7 +18,7 @@ from rb_organizer.platform_paths import (
     get_logs_dir,
 )
 from rb_organizer.read_cache import ReadCache
-from rb_organizer.sorting import join_cfile_path
+from rb_organizer.sorting import abspath_path, join_cfile_path
 
 _OS_JUNK_FILES = {".ds_store", "thumbs.db", "desktop.ini"}
 
@@ -92,7 +92,7 @@ def _safe_move_or_rename(src: Path, dst: Path) -> None:
             same = False
         if not same:
             raise FileExistsError("a file with that name already exists")
-        if src.name == dst.name and src.parent.resolve() == dst.parent.resolve():
+        if src.name == dst.name and abspath_path(src.parent) == abspath_path(dst.parent):
             return
         tmp = src.with_name(f".__rb_tmp_{int(time.time() * 1000000)}_{src.name}")
         _move_with_retry(src, tmp)
@@ -114,32 +114,44 @@ def _rmtree_readonly_safe(path: Path) -> None:
     shutil.rmtree(path, onerror=_on_err)
 
 
-def copy_plan_to_test_folder(
-    eff: EffectivePlan,
-    read_cache: ReadCache | None = None,
-) -> Path:
-    """Copy the C-File to Desktop/C-File Organizer Test Runs/<veteran> and remap plan paths."""
+def copy_cfile_for_test(cfile: str | Path) -> Path:
+    """Copy a C-File folder to Desktop/C-File Organizer Test Runs/<veteran> before scanning."""
     desk = get_desktop_dir()
     root = desk / DESKTOP_TEST_RUNS_DIR_NAME
-    cfile_path = Path(eff.cfile).resolve()
+    cfile_path = abspath_path(cfile)
     copy_dir = root / cfile_path.name
-    copy_resolved = copy_dir.resolve() if copy_dir.exists() else copy_dir
+    copy_abs = abspath_path(copy_dir)
 
-    # Guard against deleting the source if the user dropped an existing Test Run folder
-    if copy_resolved == cfile_path or copy_resolved in cfile_path.parents or cfile_path in copy_resolved.parents:
+    if copy_abs == cfile_path or copy_abs in cfile_path.parents or cfile_path in copy_abs.parents:
         stamp = datetime.now().strftime("%H%M%S")
         copy_dir = root / f"{cfile_path.name}_test_{stamp}"
     elif copy_dir.exists():
         _rmtree_readonly_safe(copy_dir)
 
     root.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(cfile_path, copy_dir)
+    shutil.copytree(
+        cfile_path,
+        copy_dir,
+        symlinks=True,
+        ignore_dangling_symlinks=True,
+        ignore=shutil.ignore_patterns(".*", "~$*"),
+    )
+    return copy_dir
+
+
+def copy_plan_to_test_folder(
+    eff: EffectivePlan,
+    read_cache: ReadCache | None = None,
+) -> Path:
+    """Copy the C-File to Desktop/C-File Organizer Test Runs/<veteran> and remap plan paths."""
+    cfile_path = abspath_path(eff.cfile)
+    copy_dir = copy_cfile_for_test(cfile_path)
 
     def _remap(p: str) -> str:
         if not p:
             return p
         try:
-            rel = Path(p).resolve().relative_to(cfile_path)
+            rel = abspath_path(p).relative_to(cfile_path)
             new_p = str(copy_dir / rel)
             if read_cache is not None:
                 read_cache.remap_path(p, new_p)
@@ -176,7 +188,7 @@ def invoke_effective_plan(
                 dest_dir = src.parent
 
             dst = dest_dir / mv.new_name
-            if dst.resolve() == src.resolve() and dst.name == src.name:
+            if abspath_path(dst) == abspath_path(src) and dst.name == src.name:
                 res.succeeded_row_ids.add(mv.row_id)
                 res.remapped_paths[mv.row_id] = str(dst)
                 continue
@@ -203,7 +215,7 @@ def invoke_review_items(
 ) -> ExecResult:
     """Execute Second Pass ReviewItem rows (keyed by unique row_id)."""
     res = ExecResult()
-    cfile_str = str(Path(cfile).resolve())
+    cfile_str = str(abspath_path(cfile))
 
     for item in items:
         if item.action == "SKIP":
@@ -225,13 +237,13 @@ def invoke_review_items(
                 else item.name
             )
             dst = dest_dir / final_name
-            if dst.resolve() == src.resolve() and dst.name == src.name:
+            if abspath_path(dst) == abspath_path(src) and dst.name == src.name:
                 res.succeeded_row_ids.add(item.row_id)
                 res.remapped_paths[item.row_id] = str(dst)
                 continue
 
             _safe_move_or_rename(src, dst)
-            action = "Move" if dest_dir.resolve() != src.parent.resolve() else "Rename"
+            action = "Move" if abspath_path(dest_dir) != abspath_path(src.parent) else "Rename"
             res.done.append(BatchEntry(action=action, from_path=str(src), to_path=str(dst)))
             res.succeeded_row_ids.add(item.row_id)
             res.remapped_paths[item.row_id] = str(dst)

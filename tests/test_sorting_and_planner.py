@@ -93,6 +93,40 @@ class TestSortingAndPlanner(unittest.TestCase):
                 "Original Claim/Other Claim Files",
             )
 
+    def test_symlinked_mount_cfile_preserves_mount_prefix(self) -> None:
+        import os
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            real_target = base / "real_egnyte_store" / "Vet" / "C-File"
+            (real_target / "Miscellaneous").mkdir(parents=True)
+            (real_target / "VA Treatment Records").mkdir(parents=True)
+            (real_target / "Miscellaneous" / "20240101 - DD214 - 00010.pdf").write_bytes(b"%PDF-1.4\n")
+
+            mount_link = base / "Volumes" / "rocketbenefits"
+            mount_link.parent.mkdir(parents=True)
+            os.symlink(base / "real_egnyte_store", mount_link)
+
+            mounted_cfile = mount_link / "Vet" / "C-File"
+            resolved = resolve_cfile_folder(str(mounted_cfile))
+            self.assertIsNotNone(resolved)
+            assert resolved is not None
+            self.assertEqual(str(resolved[0]), str(mounted_cfile))
+
+            cache = ReadCache(cache_dir=base / "cache")
+            plan = get_sort_plan(
+                resolved[0],
+                do_sort=True,
+                do_rename=False,
+                sort_rules=self.sort_rules,
+                name_rules=self.name_rules,
+                read_cache=cache,
+                fast_only=True,
+            )
+            eff = get_effective_plan(plan, create_folders=True)
+            self.assertEqual(len(eff.moves), 1)
+            self.assertTrue(eff.moves[0].file_path.startswith(str(mounted_cfile)))
+
 
 if __name__ == "__main__":
     unittest.main()

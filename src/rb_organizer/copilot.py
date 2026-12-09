@@ -12,6 +12,7 @@ from rb_organizer.pdf_reader import alpha_count
 from rb_organizer.platform_paths import get_copilot_prompt_path
 from rb_organizer.read_cache import ReadCache
 from rb_organizer.sorting import (
+    abspath_path,
     find_cfile_folder,
     find_folder_by_text,
     find_subfolder,
@@ -254,7 +255,7 @@ def verify_copilot_answer(
     read_cache: ReadCache,
 ) -> CopilotCheckResult:
     """Verify Copilot's proposed renames/moves against C-File structure and document text."""
-    cfile_str = str(Path(cfile).resolve())
+    cfile_str = str(abspath_path(cfile))
     result = CopilotCheckResult(notes=list(parsed.notes))
     by_name = {t.name.casefold(): t for t in targets}
     seen: set[str] = set()
@@ -372,7 +373,7 @@ def verify_copilot_answer(
         )
         dest_file = to_path / new_name
         dest_key = str(dest_file).casefold()
-        if dest_file.resolve() != Path(t.path).resolve() and (
+        if abspath_path(dest_file) != abspath_path(t.path) and (
             dest_file.exists() or dest_key in taken
         ):
             why_list.append("a file with that name is already there")

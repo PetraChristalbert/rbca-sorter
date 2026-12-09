@@ -29,7 +29,7 @@ from rb_organizer.copilot import (
     verify_copilot_answer,
 )
 from rb_organizer.executor import (
-    copy_plan_to_test_folder,
+    copy_cfile_for_test,
     get_last_batch,
     invoke_effective_plan,
     invoke_review_items,
@@ -57,7 +57,7 @@ from rb_organizer.platform_paths import (
 from rb_organizer.read_cache import ReadCache
 from rb_organizer.reporting import write_unsorted_report
 from rb_organizer.rules import load_naming_rules, load_sorting_rules
-from rb_organizer.sorting import resolve_cfile_folder, sanitize_filename
+from rb_organizer.sorting import abspath_path, resolve_cfile_folder, sanitize_filename
 
 
 def _is_admin_windows() -> bool:
@@ -284,6 +284,10 @@ class OrganizerApi:
                     ),
                 }
             cfile_path, cfile_note = resolved
+            if test_run:
+                self._emit_progress("first_pass", 0, 1, "Copying folder to Desktop for test run...")
+                cfile_path = copy_cfile_for_test(cfile_path)
+
             sort_rules = load_sorting_rules(get_sorting_rules_path())
             name_rules = load_naming_rules(get_naming_rules_path())
 
@@ -300,9 +304,6 @@ class OrganizerApi:
                 cancel_event=self._cancel_event,
             )
             eff: EffectivePlan = get_effective_plan(plan, create_folders=bool(create_folders))
-
-            if test_run:
-                copy_plan_to_test_folder(eff, read_cache=self._read_cache)
 
             exec_res = invoke_effective_plan(eff, read_cache=self._read_cache)
             if exec_res.done:
@@ -321,7 +322,7 @@ class OrganizerApi:
                     item.file_path = str(new_p)
                     item.name = new_p.name
                     try:
-                        rel = new_p.parent.resolve().relative_to(Path(eff.cfile).resolve())
+                        rel = abspath_path(new_p.parent).relative_to(abspath_path(eff.cfile))
                         item.src_folder = "" if rel.as_posix() == "." else rel.as_posix()
                     except ValueError:
                         pass

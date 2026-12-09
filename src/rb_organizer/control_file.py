@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from rb_organizer.sorting import find_subfolder
+from rb_organizer.sorting import abspath_path, find_subfolder
 
 CONTROL_FOLDER_NAME = "Control File"
 _MTIME_TOLERANCE_SECONDS = 2.0
@@ -25,7 +25,7 @@ class ControlSyncResult:
 
 def get_control_folder(cfile: str | Path) -> Path:
     """Return the veteran's Control File folder path (sibling to the C-File)."""
-    cfile_path = Path(cfile).resolve()
+    cfile_path = abspath_path(cfile)
     vet_dir = cfile_path.parent
     existing = find_subfolder(vet_dir, CONTROL_FOLDER_NAME)
     return existing if existing is not None else vet_dir / CONTROL_FOLDER_NAME
@@ -45,7 +45,7 @@ def copy_to_control_file(
     progress_cb: Callable[[int, int, str], None] | None = None,
 ) -> ControlSyncResult:
     """Copy every file in *cfile* flat into the sibling Control File folder."""
-    cfile_path = Path(cfile).resolve()
+    cfile_path = abspath_path(cfile)
     dest = get_control_folder(cfile_path)
     created = False
     if not dest.is_dir():

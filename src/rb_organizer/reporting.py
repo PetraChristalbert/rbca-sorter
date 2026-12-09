@@ -36,7 +36,7 @@ def write_unsorted_report(cfile: str | Path, eff: EffectivePlan) -> Path | None:
         user = get_current_username()
         today = datetime.now().strftime("%Y-%m-%d")
         csv_path = report_dir / f"{today} - {user}.csv"
-        cfile_str = str(Path(cfile).resolve())
+        cfile_str = os.path.abspath(str(cfile))
 
         rows: list[dict[str, str]] = []
         if csv_path.is_file():

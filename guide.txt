@@ -389,6 +389,16 @@ pop-up the first time you run "RB C-File Organizer.exe":
 - "There's a problem with a rules file":
   * The error message gives the exact file and line number. Fix the syntax or
     restore your backup copy.
+- Using Egnyte / Cloud Drives (macOS /Volumes/... or Windows Mapped Drives):
+  * On macOS, Egnyte mounts under /Volumes/<domain>/... as a virtual/symlinked
+    drive. If dragging from Finder fails on /Volumes/..., click "Browse Folder"
+    instead (Browse grants macOS access and passes the exact POSIX path).
+  * If macOS still denies access to /Volumes/..., enable System Settings >
+    Privacy & Security > Full Disk Access > Terminal, then quit and reopen
+    Launch Mac.command.
+  * When "Test run on a Desktop copy" is ticked, the app copies the C-File to
+    Desktop/C-File Organizer Test Runs/ BEFORE scanning, leaving the Egnyte
+    original completely untouched.
 
 ================================================================================
 9. COMPLETE PROJECT FILE MAP & ARCHITECTURE (FOR AI & DEVELOPERS)

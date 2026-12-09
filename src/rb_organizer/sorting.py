@@ -127,6 +127,11 @@ def test_is_cfile(path: str | Path) -> bool:
     return any(find_subfolder(root, marker) is not None for marker in _CFILE_MARKERS)
 
 
+def abspath_path(path: str | Path) -> Path:
+    """Normalize a path via os.path.abspath without dereferencing mount symlinks."""
+    return Path(os.path.abspath(str(path)))
+
+
 def _clean_input_path(path: str | Path) -> Path:
     if isinstance(path, Path):
         return path

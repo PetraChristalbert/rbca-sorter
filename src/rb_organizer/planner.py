@@ -22,6 +22,7 @@ from rb_organizer.models import (
 from rb_organizer.naming import get_exam_label
 from rb_organizer.read_cache import ReadCache
 from rb_organizer.sorting import (
+    abspath_path,
     find_cfile_folder,
     find_folder_by_name,
     find_folder_by_text,
@@ -118,7 +119,7 @@ def _same_path(a: str | Path, b: str | Path) -> bool:
 
 def _rel_folder(cfile: str, folder: str) -> str:
     try:
-        rel = Path(folder).resolve().relative_to(Path(cfile).resolve())
+        rel = abspath_path(folder).relative_to(abspath_path(cfile))
         s = rel.as_posix()
         return "" if s == "." else s
     except ValueError:
@@ -369,7 +370,7 @@ def get_sort_plan(
     cancel_event: threading.Event | None = None,
 ) -> InternalPlan:
     """Build the full dry-run sort and rename plan for one C-File."""
-    cfile_str = str(Path(cfile).resolve())
+    cfile_str = str(abspath_path(cfile))
     plan = InternalPlan(cfile=cfile_str)
     misc = find_subfolder(cfile_str, "Miscellaneous")
     vatr = find_subfolder(cfile_str, "VA Treatment Records")
@@ -836,7 +837,7 @@ def run_native_second_pass(
     if not targets:
         return []
 
-    cfile_str = str(Path(cfile).resolve())
+    cfile_str = str(abspath_path(cfile))
     paths = [t.file_path for t in targets]
     pages_map: dict[str, int] = {}
     for t in targets:
