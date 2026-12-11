@@ -17,3 +17,4 @@ desktop.ini
 # Orchestrator / internal dev artifacts
 External/
 .documentation/
+test_data/
