@@ -50,21 +50,39 @@ flowchart LR
 
 ---
 
-## How It Works (The Workflow)
+## Step-by-Step Guide: How to Use
 
-1. **Drop a Folder (First Pass — Automatic)**
-   - Tick **Test run on a Desktop copy** if you want to test safely on a copy first.
-   - Drag and drop a **C-File** (or **Veteran**) folder onto the drop box, or click **Browse Folder**.
-   - The app immediately sorts loose files and `Miscellaneous` using [Sorting Rules.txt](rules/Sorting%20Rules.txt), tidies `Original Claim` into `0995-526-ITF` / `Other Claim Files`, and renames digital C&P Exam & Medical Opinion PDFs using [Naming Rules.txt](rules/Naming%20Rules.txt).
+### Before You Start (Safe Testing Options)
+- **Simulation Mode (Read-Only)**: Tick **`Simulation Mode (Read-Only)`** before selecting a folder to preview every move and rename **without changing any files** on disk or Egnyte.
+- **Test Run on Desktop Copy**: Tick **`Test run on a Desktop copy`** to copy the C-File to `Desktop/C-File Organizer Test Runs/` first and work only on the copy.
 
-2. **Leftover Scans (Second Pass — Copilot or Built-in OS OCR)**
-   - Any scanned/image PDFs that First Pass couldn't read go to **2. Second Pass**.
-   - **Option A — Copilot in Egnyte**: Click **Copy Renaming/Sorting Prompt**, paste into Copilot, paste Copilot's reply back, and click **Submit Response** (the app verifies every line).
-   - **Option B — Native OS OCR**: Click **Use Native OS OCR** to read the scanned pages locally using **Apple Vision** (macOS) or **Windows WinRT OCR** (Windows).
+### Step 1: Load the C-File Folder
+Choose any of the 4 ways to load a **C-File** (or **Veteran**) folder:
+1. Click **Browse Folder** *(recommended for Egnyte `/Volumes/...` or `CloudStorage`)*.
+2. On Mac, open the folder in Finder and click **Use Open Finder**.
+3. Copy the folder path (`Cmd+Option+C` in Finder), paste it into the path box, and click **Go**.
+4. Drag and drop the folder onto the blue drop box.
 
-3. **Review, Apply & Control File**
-   - Review or edit any **New Name** / **Target Folder** inline, then click **Rename and Sort**.
-   - The app automatically copies all final files flat into the sibling **Control File** folder (using timestamp-preserving `shutil.copy2`) and keeps a **7-day Undo** log (**Undo Last Batch**).
+### Step 2: Check `1. First Pass` (Automatic)
+- As soon as you load a folder, **First Pass** runs automatically:
+  - Sorts loose files and `Miscellaneous` using [Sorting Rules.txt](rules/Sorting%20Rules.txt).
+  - Tidies `Original Claim` into `0995-526-ITF` / `Other Claim Files`.
+  - Renames digital C&P Exam & Medical Opinion PDFs using [Naming Rules.txt](rules/Naming%20Rules.txt).
+- Double-click any row to open the PDF, or click **Text** to see what the app read.
+
+### Step 3: Handle Leftover Scans in `2. Second Pass`
+If scanned/image PDFs remain, switch to the **`2. Second Pass`** tab and pick **one** option:
+- **Option A — Copilot in Egnyte**:
+  1. Click **Copy Renaming/Sorting Prompt**.
+  2. Paste into Copilot in Egnyte and run it.
+  3. Paste Copilot's full reply into the box and click **Submit Response** (the app verifies every line).
+- **Option B — Built-in OS OCR**:
+  1. Click **Use Native OS OCR** (uses **Apple Vision** on macOS or **Windows WinRT OCR** on Windows — no extra install).
+
+### Step 4: Review & Apply (`Rename and Sort`)
+- Review or edit any **New Name** or **Target Folder** inline (including any files under **Final Manual Check / Unsorted**).
+- Click **Rename and Sort** *(or **Simulate Rename and Sort** if in Simulation Mode)*.
+- When not simulating, the app automatically copies all final files flat into the sibling **Control File** folder and saves a **7-day Undo** log (**Undo Last Batch**).
 
 ---
 
