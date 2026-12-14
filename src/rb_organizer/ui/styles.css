@@ -118,11 +118,12 @@ html, body {
 /* Main Content */
 .main-content {
   flex: 1;
-  overflow: hidden;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px 20px;
+  gap: 10px;
+  padding: 12px 18px;
 }
 
 .card {
@@ -133,10 +134,11 @@ html, body {
 }
 
 .control-card {
-  padding: 12px 14px;
+  flex-shrink: 0;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .drop-zone {
@@ -335,11 +337,10 @@ html, body {
 
 /* Workspace Card & Tabs */
 .workspace-card {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
+  min-height: 420px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 .tabs-header {
@@ -399,11 +400,9 @@ html, body {
 .tab-panel {
   display: none;
   flex: 1;
-  min-height: 0;
   flex-direction: column;
   padding: 12px 14px;
   gap: 10px;
-  overflow: hidden;
 }
 
 .tab-panel.active {
@@ -496,14 +495,16 @@ html, body {
 /* Tables */
 .table-wrap {
   flex: 1;
-  min-height: 120px;
+  min-height: 180px;
+  max-height: 360px;
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: 8px;
 }
 
 .manual-wrap {
-  max-height: 190px;
+  min-height: 140px;
+  max-height: 240px;
 }
 
 .data-table {
