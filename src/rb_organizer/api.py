@@ -36,6 +36,7 @@ from rb_organizer.executor import (
     undo_batch,
     write_batch_log,
 )
+from rb_organizer.macos_fs import get_active_finder_folder, pick_folder_macos_native
 from rb_organizer.models import NamingRules, PlannedMove, ReviewItem, SortingRules
 from rb_organizer.pdf_reader import is_ocr_available
 from rb_organizer.planner import (
@@ -57,7 +58,11 @@ from rb_organizer.platform_paths import (
 from rb_organizer.read_cache import ReadCache
 from rb_organizer.reporting import write_unsorted_report
 from rb_organizer.rules import load_naming_rules, load_sorting_rules
-from rb_organizer.sorting import abspath_path, resolve_cfile_folder, sanitize_filename
+from rb_organizer.sorting import (
+    abspath_path,
+    resolve_cfile_folder_detailed,
+    sanitize_filename,
+)
 
 
 def _is_admin_windows() -> bool:
@@ -162,6 +167,7 @@ class OrganizerApi:
         self._read_cache = ReadCache()
 
         self._active_cfile: str | None = None
+        self._simulate_mode: bool = False
         self._sort_rules: SortingRules | None = None
         self._name_rules: NamingRules | None = None
         self._row_index: dict[str, ReviewItem] = {}
@@ -230,6 +236,10 @@ class OrganizerApi:
         }
 
     def browse_folder(self) -> str | None:
+        if sys.platform == "darwin":
+            native = pick_folder_macos_native()
+            if native:
+                return native
         win = self._window
         if win is None or webview is None:
             return None
@@ -247,6 +257,18 @@ class OrganizerApi:
             return None
         return str(sel[0]) if isinstance(sel, (list, tuple)) else str(sel)
 
+    def pick_finder_folder(self) -> dict[str, Any]:
+        """Get the active Finder folder path on macOS."""
+        if sys.platform != "darwin":
+            return {"ok": False, "error": "Finder integration is only available on macOS."}
+        path = get_active_finder_folder()
+        if not path:
+            return {
+                "ok": False,
+                "error": "Could not read the active Finder window. Open the C-File folder in Finder first.",
+            }
+        return {"ok": True, "path": path}
+
     def cancel_scan(self) -> dict[str, Any]:
         self._cancel_event.set()
         return {"ok": True}
@@ -257,6 +279,7 @@ class OrganizerApi:
         test_run: bool = False,
         create_folders: bool = True,
         all_folders: bool = False,
+        simulate: bool = False,
     ) -> dict[str, Any]:
         with self._lock:
             if self._busy:
@@ -266,25 +289,14 @@ class OrganizerApi:
             gen = self._session_generation
 
         try:
-            resolved = resolve_cfile_folder(folder_path)
-            if resolved is None:
-                p_check = Path(str(folder_path).strip())
-                if not p_check.exists():
-                    detail = f"Path not accessible or invalid: {folder_path!r} (try Browse Folder)"
-                elif not p_check.is_dir():
-                    detail = f"Dropped item is a file, not a folder: {p_check.name}"
-                else:
-                    subs = [e.name for e in p_check.iterdir() if e.is_dir()][:6]
-                    detail = f"Checked '{p_check.name}' (subfolders seen: {', '.join(subs) or 'none'})"
-                return {
-                    "ok": False,
-                    "error": (
-                        "That doesn't look like a C-File folder "
-                        f"(expected 'Miscellaneous' or 'VA Treatment Records' inside). {detail}"
-                    ),
-                }
-            cfile_path, cfile_note = resolved
-            if test_run:
+            res_detail = resolve_cfile_folder_detailed(folder_path)
+            if res_detail.cfile_path is None:
+                return {"ok": False, "error": res_detail.error or "Invalid C-File folder."}
+            cfile_path = res_detail.cfile_path
+            cfile_note = res_detail.note
+            is_sim = bool(simulate)
+
+            if test_run and not is_sim:
                 self._emit_progress("first_pass", 0, 1, "Copying folder to Desktop for test run...")
                 cfile_path = copy_cfile_for_test(cfile_path)
 
@@ -305,41 +317,59 @@ class OrganizerApi:
             )
             eff: EffectivePlan = get_effective_plan(plan, create_folders=bool(create_folders))
 
-            exec_res = invoke_effective_plan(eff, read_cache=self._read_cache)
-            if exec_res.done:
-                write_batch_log(eff.cfile, exec_res.done)
-
-            # Remap any moved files in skips / stays / for_second_pass
-            moved_map = {
-                os.path.normcase(os.path.abspath(e.from_path)): e.to_path
-                for e in exec_res.done
-                if e.action in ("Move", "Rename") and e.from_path
-            }
-            for item in eff.skips + eff.stays + eff.for_second_pass:
-                key = os.path.normcase(os.path.abspath(item.file_path))
-                if key in moved_map:
-                    new_p = Path(moved_map[key])
-                    item.file_path = str(new_p)
-                    item.name = new_p.name
-                    try:
-                        rel = abspath_path(new_p.parent).relative_to(abspath_path(eff.cfile))
-                        item.src_folder = "" if rel.as_posix() == "." else rel.as_posix()
-                    except ValueError:
-                        pass
-
-            write_unsorted_report(eff.cfile, eff)
-
-            targets = get_copilot_targets(eff.cfile, name_rules)
             control_info: dict[str, Any] | None = None
-            if not targets:
-                ctrl_res = copy_to_control_file(
-                    eff.cfile, progress_cb=self._make_progress_cb("control_file")
-                )
+            targets = get_copilot_targets(cfile_path, name_rules)
+
+            if is_sim:
+                serialized_moves = [_serialize_move(mv, mv.file_path) for mv in eff.moves]
+                error_count = 0
                 control_info = {
-                    "ok": len(ctrl_res.fails) == 0,
-                    "summary": format_control_result(ctrl_res),
-                    "total": ctrl_res.total,
+                    "ok": True,
+                    "summary": "Simulation mode: Control File sync skipped (no files modified).",
+                    "total": 0,
                 }
+            else:
+                exec_res = invoke_effective_plan(eff, read_cache=self._read_cache)
+                if exec_res.done:
+                    write_batch_log(eff.cfile, exec_res.done)
+
+                # Remap any moved files in skips / stays / for_second_pass
+                moved_map = {
+                    os.path.normcase(os.path.abspath(e.from_path)): e.to_path
+                    for e in exec_res.done
+                    if e.action in ("Move", "Rename") and e.from_path
+                }
+                for item in eff.skips + eff.stays + eff.for_second_pass:
+                    key = os.path.normcase(os.path.abspath(item.file_path))
+                    if key in moved_map:
+                        new_p = Path(moved_map[key])
+                        item.file_path = str(new_p)
+                        item.name = new_p.name
+                        try:
+                            rel = abspath_path(new_p.parent).relative_to(abspath_path(eff.cfile))
+                            item.src_folder = "" if rel.as_posix() == "." else rel.as_posix()
+                        except ValueError:
+                            pass
+
+                write_unsorted_report(eff.cfile, eff)
+
+                targets = get_copilot_targets(eff.cfile, name_rules)
+                if not targets:
+                    ctrl_res = copy_to_control_file(
+                        eff.cfile, progress_cb=self._make_progress_cb("control_file")
+                    )
+                    control_info = {
+                        "ok": len(ctrl_res.fails) == 0,
+                        "summary": format_control_result(ctrl_res),
+                        "total": ctrl_res.total,
+                    }
+
+                serialized_moves = [
+                    _serialize_move(mv, exec_res.remapped_paths.get(mv.row_id))
+                    for mv in eff.moves
+                    if mv.row_id in exec_res.succeeded_row_ids
+                ]
+                error_count = len(exec_res.fails)
 
             # Deduplicate: only show items in manual/attention if they aren't in for_second_pass
             sp_ids = {it.row_id for it in eff.for_second_pass}
@@ -353,6 +383,7 @@ class OrganizerApi:
                 if gen != self._session_generation:
                     return {"ok": False, "cancelled": True, "error": None}
                 self._active_cfile = eff.cfile
+                self._simulate_mode = is_sim
                 self._sort_rules = sort_rules
                 self._name_rules = name_rules
                 self._second_pass_items = list(eff.for_second_pass)
@@ -361,21 +392,16 @@ class OrganizerApi:
                     it.row_id: it for it in (self._second_pass_items + self._attention_items)
                 }
 
-            serialized_moves = [
-                _serialize_move(mv, exec_res.remapped_paths.get(mv.row_id))
-                for mv in eff.moves
-                if mv.row_id in exec_res.succeeded_row_ids
-            ]
-
             return {
                 "ok": True,
                 "cancelled": False,
+                "simulated": is_sim,
                 "cfile": eff.cfile,
                 "cfile_note": cfile_note,
                 "first_pass": {
                     "moves": serialized_moves,
                     "executed_count": len(serialized_moves),
-                    "error_count": len(exec_res.fails),
+                    "error_count": error_count,
                     "unchanged_count": eff.unchanged_count,
                 },
                 "second_pass": {
@@ -534,8 +560,15 @@ class OrganizerApi:
             if self._busy:
                 return {"ok": False, "error": "Another operation is already in progress."}
             cfile = self._active_cfile
+            is_sim = self._simulate_mode
             if not cfile:
                 return {"ok": False, "error": "No active C-File loaded."}
+            if is_sim:
+                return {
+                    "ok": True,
+                    "summary": "Simulation mode is active — Control File sync skipped (read-only).",
+                    "total": 0,
+                }
             self._busy = True
 
         try:
@@ -575,6 +608,37 @@ class OrganizerApi:
                 item.new_name = raw_name
                 item.target_folder = raw_target
                 edited_items.append(item)
+
+            with self._lock:
+                cfile = self._active_cfile
+                is_sim = self._simulate_mode
+            if not cfile:
+                return {"ok": False, "error": "No active C-File loaded."}
+
+            if is_sim:
+                results_by_id: dict[str, dict[str, Any]] = {}
+                for rid, err in validation_errors.items():
+                    results_by_id[rid] = {"ok": False, "error": err}
+                for item in edited_items:
+                    results_by_id[item.row_id] = {
+                        "ok": True,
+                        "error": None,
+                        "current_path": item.file_path,
+                    }
+                return {
+                    "ok": True,
+                    "simulated": True,
+                    "results": results_by_id,
+                    "executed_count": len(edited_items),
+                    "skipped_count": skipped_count,
+                    "error_count": len(validation_errors),
+                    "control_file": {
+                        "ok": True,
+                        "summary": "Simulation mode: no files were moved or renamed.",
+                        "total": 0,
+                    },
+                    "last_batch": self._last_batch_info(),
+                }
 
             exec_res = invoke_review_items(cfile, edited_items, read_cache=self._read_cache)
             if exec_res.done:
@@ -644,8 +708,15 @@ class OrganizerApi:
             if self._busy:
                 return {"ok": False, "error": "Another operation is already in progress."}
             cfile = self._active_cfile
+            is_sim = self._simulate_mode
             if not cfile:
                 return {"ok": False, "error": "No active C-File loaded."}
+            if is_sim:
+                return {
+                    "ok": True,
+                    "summary": "Simulation mode is active — Control File sync skipped (read-only).",
+                    "total": 0,
+                }
             self._busy = True
         try:
             ctrl_res = copy_to_control_file(

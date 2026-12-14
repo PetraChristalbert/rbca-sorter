@@ -5,6 +5,7 @@
     secondPassRows: [],
     manualRows: [],
     hasCfile: false,
+    simulated: false,
     search: "",
   };
 
@@ -201,6 +202,7 @@
     const fp = res.first_pass || {};
     const sp = res.second_pass || {};
     state.hasCfile = true;
+    state.simulated = Boolean(res.simulated);
     state.firstPassRows = fp.moves || [];
     state.secondPassRows = sp.rows || [];
     state.manualRows = sp.attention || [];
@@ -218,11 +220,18 @@
     $("btn-copy-prompt").disabled = !hasTargets;
     $("btn-submit-copilot").disabled = !hasTargets;
     $("btn-native-ocr").disabled = !hasTargets;
-    $("btn-control-file").disabled = false;
+    $("btn-control-file").disabled = state.simulated;
     $("btn-undo").disabled = !res.last_batch;
+    $("btn-apply-second-pass").textContent = state.simulated ? "Simulate Rename and Sort" : "Rename and Sort";
 
     const banner = $("cfile-banner");
-    const noteParts = [`Active C-File: ${res.cfile}`];
+    banner.classList.remove("banner-info", "banner-sim");
+    banner.classList.add(state.simulated ? "banner-sim" : "banner-info");
+    const noteParts = [
+      state.simulated
+        ? `[SIMULATION — NO FILES CHANGED] C-File: ${res.cfile}`
+        : `Active C-File: ${res.cfile}`,
+    ];
     if (res.cfile_note) noteParts.push(res.cfile_note);
     if (res.control_file && res.control_file.summary) noteParts.push(res.control_file.summary);
     banner.textContent = noteParts.join("  •  ");
@@ -230,16 +239,21 @@
 
     renderFirstPass();
     renderSecondPass();
-    setStatus(`First Pass complete: ${fp.executed_count || 0} changed, ${targetCount} remaining.`);
+    setStatus(
+      state.simulated
+        ? `Simulation complete (read-only): ${fp.executed_count || 0} planned change(s), ${targetCount} for Second Pass.`
+        : `First Pass complete: ${fp.executed_count || 0} changed, ${targetCount} remaining.`
+    );
   }
 
   async function runFirstPass(folderPath) {
     if (!api()) return;
-    setStatus("Running First Pass...");
+    const simulate = $("chk-simulate").checked;
+    setStatus(simulate ? "Running Simulation (Read-Only)..." : "Running First Pass...");
     const testRun = $("chk-test-run").checked;
     const createFolders = $("chk-create-folders").checked;
     const allFolders = $("chk-all-folders").checked;
-    const res = await api().run_first_pass(folderPath, testRun, createFolders, allFolders);
+    const res = await api().run_first_pass(folderPath, testRun, createFolders, allFolders, simulate);
     $("progress-wrap").classList.add("hidden");
     applyFirstPassPayload(res);
   }
@@ -333,6 +347,26 @@
       if (!api()) return;
       const folder = await api().browse_folder();
       if (folder) runFirstPass(folder);
+    });
+
+    $("btn-go-path").addEventListener("click", () => {
+      const p = $("txt-paste-path").value;
+      if (p) runFirstPass(p);
+    });
+    $("txt-paste-path").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.value) runFirstPass(e.target.value);
+    });
+
+    $("btn-finder-folder").addEventListener("click", async () => {
+      if (!api()) return;
+      const res = await api().pick_finder_folder();
+      if (res && res.ok && res.path) {
+        $("txt-paste-path").value = res.path;
+        runFirstPass(res.path);
+      } else {
+        setStatus((res && res.error) || "Could not read Finder folder.", true);
+        if (res && res.error) alert(res.error);
+      }
     });
 
     $("btn-cancel-scan").addEventListener("click", async () => {
@@ -540,6 +574,9 @@
     state.standardFolders = info.standard_folders || [];
     $("app-version").textContent = `v${info.version || "1.0.0"}`;
     $("btn-undo").disabled = !info.last_batch;
+    if (info.platform === "darwin") {
+      $("btn-finder-folder").classList.remove("hidden");
+    }
     $("rules-path-text").textContent = info.rules_dir ? `Rules: ${info.rules_dir}` : "";
     $("ocr-engine-label").textContent = info.ocr_available
       ? (info.platform === "darwin" ? "Apple Vision OCR (ready)" : "Windows OCR (ready)")

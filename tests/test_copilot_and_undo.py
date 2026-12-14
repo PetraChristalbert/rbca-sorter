@@ -173,6 +173,35 @@ class TestCopilotAndUndo(unittest.TestCase):
                 self.assertEqual(undo_res["result"]["undone"], 1)
                 self.assertTrue((misc / "20240101 - DD214 - 00010.pdf").is_file())
 
+    def test_simulation_mode_leaves_disk_untouched(self) -> None:
+        from rb_organizer.api import OrganizerApi
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            cfile = base / "C-File"
+            misc = cfile / "Miscellaneous"
+            vatr = cfile / "VA Treatment Records"
+            misc.mkdir(parents=True)
+            vatr.mkdir(parents=True)
+            src_pdf = misc / "20240101 - DD214 - 00010.pdf"
+            src_pdf.write_bytes(b"%PDF-1.4\n")
+
+            with (
+                patch("rb_organizer.api.get_sorting_rules_path", return_value=REPO_ROOT / "rules" / "Sorting Rules.txt"),
+                patch("rb_organizer.api.get_naming_rules_path", return_value=REPO_ROOT / "rules" / "Naming Rules.txt"),
+            ):
+                api = OrganizerApi()
+                res = api.run_first_pass(
+                    str(cfile), test_run=False, create_folders=True, all_folders=False, simulate=True
+                )
+                self.assertTrue(res["ok"], res)
+                self.assertTrue(res["simulated"])
+                self.assertEqual(res["first_pass"]["executed_count"], 1)
+                # File must NOT have been moved, and Service Records must NOT have been created
+                self.assertTrue(src_pdf.is_file())
+                self.assertFalse((cfile / "Service Records").exists())
+                self.assertFalse((base / "Control File").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -38,7 +38,7 @@ def _extract_dropped_path(event: Any) -> str | None:
     if not isinstance(first, dict):
         return None
     full = first.get("pywebviewFullPath") or first.get("path")
-    return str(full).strip() if full else None
+    return str(full).rstrip("\r\n") if full else None
 
 
 def main() -> None:

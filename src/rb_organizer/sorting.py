@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+import errno
 import os
 import re
+import unicodedata
+from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import unquote, urlparse
 
+from rb_organizer.macos_fs import (
+    clean_pasted_path,
+    coordinate_folder_read,
+    resolve_accessible_path,
+)
 from rb_organizer.models import FolderRule, SortingRules
 from rb_organizer.rules import normalize_folder_path, squeeze_whitespace
 
@@ -23,6 +30,21 @@ _CFILE_MARKERS: tuple[str, ...] = (
     "Lay Statements",
     "Other Evidence",
 )
+_CFILE_MARKERS_CF: frozenset[str] = frozenset(
+    unicodedata.normalize("NFC", m).casefold() for m in _CFILE_MARKERS
+)
+
+
+@dataclass
+class ResolutionResult:
+    """Detailed outcome of resolving a user-supplied C-File folder path."""
+
+    cfile_path: Path | None
+    note: str | None = None
+    error: str | None = None
+    err_no: int | None = None
+    checked_path: str = ""
+    subfolders_seen: list[str] | None = None
 _INVALID_FILENAME_CHARS_RE = re.compile(r'[\\:*?"<>|\x00-\x08\x0b\x0c\x0e-\x1f]')
 _AMP_PRESERVE_CP_RE = re.compile(r"(C&P\s+Exam)|&", re.IGNORECASE)
 _WHITESPACE_RE = re.compile(r"\s+")
@@ -120,11 +142,20 @@ def find_cfile_folder(cfile: str | Path, name: str) -> Path | None:
 
 
 def test_is_cfile(path: str | Path) -> bool:
-    """Return True if path is a directory containing a standard C-File marker folder."""
-    root = Path(path)
-    if not root.is_dir():
+    """Return True if path is a directory containing a standard C-File marker folder (1 scandir)."""
+    try:
+        with os.scandir(path) as entries:
+            for entry in entries:
+                try:
+                    if not entry.is_dir():
+                        continue
+                except OSError:
+                    continue
+                if unicodedata.normalize("NFC", entry.name).casefold() in _CFILE_MARKERS_CF:
+                    return True
+    except OSError:
         return False
-    return any(find_subfolder(root, marker) is not None for marker in _CFILE_MARKERS)
+    return False
 
 
 def abspath_path(path: str | Path) -> Path:
@@ -133,32 +164,55 @@ def abspath_path(path: str | Path) -> Path:
 
 
 def _clean_input_path(path: str | Path) -> Path:
-    if isinstance(path, Path):
-        return path
-    raw = str(path).strip().strip('"').strip("'")
-    if raw.startswith("file://"):
-        parsed = urlparse(raw)
-        raw = unquote(parsed.path)
-        if os.name == "nt" and len(raw) >= 3 and raw[0] == "/" and raw[2] == ":":
-            raw = raw[1:]
-    return Path(raw).expanduser()
+    return Path(clean_pasted_path(path))
 
 
-def resolve_cfile_folder(path: str | Path) -> tuple[Path, str | None] | None:
-    """Resolve a C-File root from path or a unique child directory (up to 2 levels down).
+def resolve_cfile_folder_detailed(path: str | Path) -> ResolutionResult:
+    """Resolve a C-File root from path or a unique child (up to 2 levels), preserving OSError info."""
+    cleaned = clean_pasted_path(path)
+    if not cleaned:
+        return ResolutionResult(
+            cfile_path=None,
+            error="No folder path was provided.",
+            err_no=errno.ENOENT,
+        )
 
-    Returns (cfile_path, note) where note is None when path itself is a C-File
-    and a descriptive string when a unique child C-File is used.
-    Returns None if neither path nor a unique child is a C-File.
-    """
-    root = _clean_input_path(path)
-    if not root.is_dir():
-        return None
+    resolved, err_no = resolve_accessible_path(cleaned)
+    if resolved is None:
+        raw_p = Path(cleaned)
+        if raw_p.is_file():
+            return ResolutionResult(
+                cfile_path=None,
+                error=f"Dropped item is a file, not a folder: {raw_p.name}",
+                err_no=errno.ENOTDIR,
+                checked_path=cleaned,
+            )
+        if err_no == errno.EPERM or err_no == errno.EACCES:
+            return ResolutionResult(
+                cfile_path=None,
+                error=(
+                    f"macOS/OS denied permission to read '{cleaned}'. "
+                    "Enable Full Disk Access for Terminal or use Browse Folder."
+                ),
+                err_no=err_no,
+                checked_path=cleaned,
+            )
+        return ResolutionResult(
+            cfile_path=None,
+            error=(
+                f"Folder not accessible: '{cleaned}' "
+                "(if on Egnyte, ensure Egnyte is mounted/synced or try Browse Folder / Paste Path)."
+            ),
+            err_no=err_no,
+            checked_path=cleaned,
+        )
 
-    if test_is_cfile(root):
-        return (root, None)
+    coordinate_folder_read(resolved)
 
-    def _child_dirs(d: Path) -> list[Path]:
+    if test_is_cfile(resolved):
+        return ResolutionResult(cfile_path=resolved, note=None, checked_path=str(resolved))
+
+    def _child_dirs(d: Path) -> tuple[list[Path], int | None]:
         out: list[Path] = []
         try:
             with os.scandir(d) as entries:
@@ -168,30 +222,75 @@ def resolve_cfile_folder(path: str | Path) -> tuple[Path, str | None] | None:
                             out.append(Path(entry.path))
                     except OSError:
                         continue
-        except OSError:
-            pass
-        return out
+            return (out, None)
+        except OSError as exc:
+            return ([], exc.errno)
 
-    level1 = _child_dirs(root)
+    level1, l1_err = _child_dirs(resolved)
+    if l1_err is not None:
+        return ResolutionResult(
+            cfile_path=None,
+            error=f"Cannot list folder '{resolved}': {os.strerror(l1_err)}",
+            err_no=l1_err,
+            checked_path=str(resolved),
+        )
+
     matches1 = [c for c in level1 if test_is_cfile(c)]
     if len(matches1) == 1:
         found = matches1[0]
-        return (found, f"Using C-File subfolder '{found.name}' inside '{root.name}'.")
+        return ResolutionResult(
+            cfile_path=found,
+            note=f"Using C-File subfolder '{found.name}' inside '{resolved.name}'.",
+            checked_path=str(resolved),
+        )
     if len(matches1) > 1:
-        return None
+        names = ", ".join(m.name for m in matches1[:4])
+        return ResolutionResult(
+            cfile_path=None,
+            error=f"Multiple C-File folders found inside '{resolved.name}' ({names}). Pick one directly.",
+            checked_path=str(resolved),
+            subfolders_seen=[d.name for d in level1[:8]],
+        )
 
     matches2: list[Path] = []
     for d1 in level1:
-        for d2 in _child_dirs(d1):
+        d2_list, _ = _child_dirs(d1)
+        for d2 in d2_list:
             if test_is_cfile(d2):
                 matches2.append(d2)
                 if len(matches2) > 1:
-                    return None
+                    return ResolutionResult(
+                        cfile_path=None,
+                        error=f"Multiple C-File folders found inside '{resolved.name}'. Pick one directly.",
+                        checked_path=str(resolved),
+                        subfolders_seen=[d.name for d in level1[:8]],
+                    )
     if len(matches2) == 1:
-        rel = matches2[0].relative_to(root).as_posix()
-        return (matches2[0], f"Using C-File subfolder '{rel}' inside '{root.name}'.")
+        rel = matches2[0].relative_to(resolved).as_posix()
+        return ResolutionResult(
+            cfile_path=matches2[0],
+            note=f"Using C-File subfolder '{rel}' inside '{resolved.name}'.",
+            checked_path=str(resolved),
+        )
 
-    return None
+    subs = [d.name for d in level1[:8]]
+    return ResolutionResult(
+        cfile_path=None,
+        error=(
+            "That doesn't look like a C-File folder "
+            f"(checked '{resolved.name}'; subfolders seen: {', '.join(subs) or 'none'})."
+        ),
+        checked_path=str(resolved),
+        subfolders_seen=subs,
+    )
+
+
+def resolve_cfile_folder(path: str | Path) -> tuple[Path, str | None] | None:
+    """Resolve a C-File root from path or a unique child directory (up to 2 levels down)."""
+    res = resolve_cfile_folder_detailed(path)
+    if res.cfile_path is None:
+        return None
+    return (res.cfile_path, res.note)
 
 
 def sanitize_filename(name: str) -> str:

@@ -53,17 +53,21 @@ class LastBatch:
     rows: list[dict[str, str]]
 
 
-def _move_with_retry(src: Path, dst: Path, attempts: int = 3, delay_s: float = 0.25) -> None:
-    """Move or rename a file with retry-backoff for transient Egnyte/cloud-drive locks."""
+def _move_with_retry(
+    src: Path,
+    dst: Path,
+    delays: tuple[float, ...] = (0.5, 1.0, 2.0),
+) -> None:
+    """Move or rename a file with exponential retry-backoff for Egnyte/cloud-drive locks."""
     last_exc: Exception | None = None
-    for idx in range(attempts):
+    for idx in range(len(delays) + 1):
         try:
             shutil.move(str(src), str(dst))
             return
         except OSError as exc:
             last_exc = exc
-            if idx < attempts - 1:
-                time.sleep(delay_s)
+            if idx < len(delays):
+                time.sleep(delays[idx])
     if last_exc is not None:
         raise last_exc
 
@@ -129,13 +133,27 @@ def copy_cfile_for_test(cfile: str | Path) -> Path:
         _rmtree_readonly_safe(copy_dir)
 
     root.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(
-        cfile_path,
-        copy_dir,
-        symlinks=True,
-        ignore_dangling_symlinks=True,
-        ignore=shutil.ignore_patterns(".*", "~$*"),
-    )
+    delays = (0.5, 1.0, 2.0)
+    last_exc: Exception | None = None
+    for idx in range(len(delays) + 1):
+        try:
+            if copy_dir.exists():
+                _rmtree_readonly_safe(copy_dir)
+            shutil.copytree(
+                cfile_path,
+                copy_dir,
+                symlinks=False,
+                copy_function=shutil.copyfile,
+                ignore_dangling_symlinks=True,
+                ignore=shutil.ignore_patterns(".*", "~$*"),
+            )
+            return copy_dir
+        except OSError as exc:
+            last_exc = exc
+            if idx < len(delays):
+                time.sleep(delays[idx])
+    if last_exc is not None:
+        raise last_exc
     return copy_dir
 
 

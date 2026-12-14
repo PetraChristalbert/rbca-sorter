@@ -137,19 +137,27 @@ TOP HEADER BAR
 
 TOP CONTROL CARD (DROP ZONE & OPTIONS)
 --------------------------------------
-- Drag & Drop Box / "Browse Folder" Button:
+- Drag & Drop Box / "Browse Folder" / Paste Path / "Use Open Finder":
   Drop either the C-File folder itself OR the Veteran's parent folder (the app
-  automatically detects the C-File subfolder inside if it contains
-  "Miscellaneous" or "VA Treatment Records").
+  automatically detects the C-File subfolder up to 2 levels down if it contains
+  any standard C-File subfolder such as Miscellaneous, VA Treatment Records,
+  Service Records, etc.).
+  * Paste Folder Path: On macOS, you can copy a folder path in Finder with
+    Cmd+Option+C, paste it into the path box, and click "Go".
+  * Use Open Finder (macOS): Click "Use Open Finder" to grab whichever folder
+    is currently open in your frontmost Finder window.
   * Note: Do not drop a .zip file directly; extract it first.
   * Note on Windows: If you launched the app with "Run as administrator",
     Windows blocks drag-and-drop from File Explorer — use "Browse Folder".
 - Checkboxes:
-  1. "Test run on a Desktop copy" (unticked by default):
-     When ticked BEFORE dropping a folder, the app copies the entire C-File to:
-       Desktop/C-File Organizer Test Runs/<veteran>/
-     and performs all moves, renames, and Control File copies ONLY on the copy.
-     Delete the test folder when done because it contains veteran records.
+  1. "Simulation Mode (Read-Only)" (unticked by default):
+     Reads the C-File and previews all First Pass and Second Pass moves/renames
+     WITHOUT moving, renaming, creating folders, or copying to Control File.
+     Ideal for safely testing on live Egnyte folders with zero disk changes.
+  2. "Test run on a Desktop copy" (unticked by default):
+     When ticked BEFORE dropping a folder (and Simulation Mode is off), copies
+     the C-File to Desktop/C-File Organizer Test Runs/<veteran>/ before scanning
+     and works ONLY on the copy. Delete the test folder when done.
   2. "Create missing folders" (ticked by default):
      Creates missing destination subfolders (e.g., Service Records) when needed.
      If unticked, the app uses a rule's fallback folder (e.g. [Primary | Fallback])

@@ -44,8 +44,18 @@
           <button id="btn-browse" class="btn btn-primary" type="button">Browse Folder</button>
         </div>
 
+        <div class="path-fallback-bar">
+          <input type="text" id="txt-paste-path" placeholder="Or paste folder path directly (Finder: Cmd+Option+C, or drag folder to Terminal)..." />
+          <button id="btn-go-path" class="btn btn-outline btn-sm" type="button">Go</button>
+          <button id="btn-finder-folder" class="btn btn-outline btn-sm hidden" type="button" title="Use the folder currently open in macOS Finder">Use Open Finder</button>
+        </div>
+
         <div class="options-bar">
           <div class="checkboxes">
+            <label class="check-label check-sim" title="Reads the C-File and previews all moves/renames without changing, copying, or moving any files">
+              <input type="checkbox" id="chk-simulate" />
+              <span>Simulation Mode (Read-Only)</span>
+            </label>
             <label class="check-label" title="Copies the C-File to Desktop/C-File Organizer Test Runs and works only on the copy">
               <input type="checkbox" id="chk-test-run" />
               <span>Test run on a Desktop copy</span>

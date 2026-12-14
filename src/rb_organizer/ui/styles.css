@@ -248,6 +248,43 @@ html, body {
   font-size: 11.5px;
 }
 
+.btn-sm {
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.path-fallback-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.path-fallback-bar input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.path-fallback-bar input:focus {
+  outline: none;
+  border-color: var(--navy);
+}
+
+.check-sim span {
+  color: var(--maroon);
+  font-weight: 600;
+}
+
+.banner-sim {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-weight: 600;
+}
+
 /* Banners & Progress */
 .banner {
   padding: 8px 12px;

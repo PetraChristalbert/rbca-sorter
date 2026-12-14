@@ -127,6 +127,24 @@ class TestSortingAndPlanner(unittest.TestCase):
             self.assertEqual(len(eff.moves), 1)
             self.assertTrue(eff.moves[0].file_path.startswith(str(mounted_cfile)))
 
+    def test_trailing_space_and_nfc_nfd_reconciliation(self) -> None:
+        import unicodedata
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            # Trailing space in client folder name + NFC accented character
+            client_dir = base / ("José García ")
+            cfile = client_dir / "C-File"
+            (cfile / "Service Records").mkdir(parents=True)
+
+            # Query with NFD (as macOS Cocoa emits) while disk has NFC
+            nfd_query = unicodedata.normalize("NFD", str(cfile))
+            resolved = resolve_cfile_folder(nfd_query)
+            self.assertIsNotNone(resolved)
+            assert resolved is not None
+            self.assertEqual(resolved[0].name, "C-File")
+            self.assertEqual(resolved[0].parent.name, "José García ")
+
 
 if __name__ == "__main__":
     unittest.main()
